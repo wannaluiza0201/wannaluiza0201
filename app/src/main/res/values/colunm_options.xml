@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="tables_options">
+        <item>MESAS</item>
+        <item>3 - Colunas</item>
+        <item>4 - Colunas</item>
+    </string-array>
+
+    <string-array name="group_options">
+        <item>GRUPOS</item>
+        <item>2 - Colunas</item>
+        <item>3 - Colunas</item>
+        <item>4 - Colunas</item>
+    </string-array>
+
+    <string-array name="product_options">
+        <item>PRODUTOS</item>
+        <item>1 - Coluna</item>
+        <item>2 - Colunas</item>
+    </string-array>
+</resources>
