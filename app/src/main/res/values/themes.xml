@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.IComanda" parent="Theme.AppCompat.Light.NoActionBar" />
 
-    <style name="Theme.IComandaApp.Fullscreen" parent="Theme.IComanda">
-        <item name="android:actionBarStyle">@style/Widget.Theme.IComandaApp.ActionBar.Fullscreen
-        </item>
+    <style name="Theme.Offline" parent="Theme.AppCompat.Light.NoActionBar" />
+
+    <style name="Theme.Offline.Fullscreen" parent="Theme.Offline">
+        <item name="android:actionBarStyle">@style/Widget.Theme.Offline.ActionBar.Fullscreen</item>
         <item name="android:windowActionBarOverlay">true</item>
         <item name="android:windowBackground">@null</item>
     </style>
 
-    <style name="ThemeOverlay.IComandaApp.FullscreenContainer" parent="">
+    <style name="ThemeOverlay.Offline.FullscreenContainer" parent="">
         <item name="fullscreenBackgroundColor">@color/light_blue_600</item>
         <item name="fullscreenTextColor">@color/light_blue_A200</item>
     </style>
