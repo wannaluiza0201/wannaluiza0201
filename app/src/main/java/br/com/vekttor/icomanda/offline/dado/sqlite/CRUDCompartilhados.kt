@@ -197,6 +197,4 @@ class CRUDCompartilhados(context: Context) {
             dbOperacoes.atualizarCabecalhoComanda(comandaId, clienteNome, numPessoas)
         }
     }
-
-
 }

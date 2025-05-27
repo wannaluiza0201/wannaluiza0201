@@ -47,10 +47,10 @@
         app:layout_constraintTop_toBottomOf="@+id/imageView" />
 
     <TextView
-        android:id="@+id/txtmainversion"
+        android:id="@+id/txtversaoapk"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/txtmainversion"
+        android:text="@string/txt_versao_apk"
         android:textColor="#214ED6"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

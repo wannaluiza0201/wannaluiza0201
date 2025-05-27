@@ -151,4 +151,6 @@
     <string name="concluido">Concluído</string>
     <string name="erro_ao_carregar_dados">Erro ao carregar dados</string>
     <string name="sem_dados_para_mostrar">Sem dados para mostrar</string>
+    <string name="build_core">Você está fazendo build do CORE do apk, cuidado!</string>
+    <string name="Ok">Ok</string>
 </resources>
