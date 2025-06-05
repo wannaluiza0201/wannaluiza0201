@@ -153,4 +153,12 @@
     <string name="sem_dados_para_mostrar">Sem dados para mostrar</string>
     <string name="build_core">Você está fazendo build do CORE do apk, cuidado!</string>
     <string name="Ok">Ok</string>
+    <string name="tipoatendimento">tipoAtendimento</string>
+    <string name="fale_conosco">Fale Conosco</string>
+    <string name="ligue_92_99244_7705">Ligue ou mande um zap para: (92) 99244-7705</string>
+    <string name="checkin">checkin</string>
+    <string name="check_out_c_mai">Check-out</string>
+    <string name="balcao">Balcão</string>
+    <string name="mesas">Mesas</string>
+    <string name="check_in_c_mai">Check-in</string>
 </resources>
