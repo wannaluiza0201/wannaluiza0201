@@ -63,7 +63,6 @@ class MesaActivity : AppCompatActivity() {
     private var checkin: Boolean = false
     private var qtdColunasGrupos: Int = 4
     private var qtdColunasProdutos: Int = 2
-    private var comandaBuscada: ComandaResposta? = null
     private var autorizaPessoasMesa: Int = 0
 
     // Sobrescreve o comportamento do botão "Voltar"
