@@ -1,5 +1,6 @@
 package br.com.vekttor.icomanda.offline.activity
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.text.SpannableString
@@ -39,6 +40,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@SuppressLint("MissingSuperCall")
 class HomeActivity : AppCompatActivity() {
     private lateinit var dbOperacoes: DBOperacoes
     private lateinit var recyclerViewMesas: RecyclerView
@@ -94,13 +96,12 @@ class HomeActivity : AppCompatActivity() {
      * Exibe um alerta solicitando confirmação para sair do app.
      */
     override fun onBackPressed() {
-        super.onBackPressed()
         AlertDialog.Builder(this)
             .setMessage(getString(R.string.close_app))
-            .setPositiveButton("Sim") { _, _ ->
+            .setPositiveButton(getString(R.string.sim)) { _, _ ->
                 finishAffinity() // Fecha todas as Activities e encerra o app
             }
-            .setNegativeButton("Não") { dialog, _ -> dialog.dismiss() }
+            .setNegativeButton(getString(R.string.nao)) { dialog, _ -> dialog.dismiss() }
             .create()
             .show()
     }

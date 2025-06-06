@@ -27,7 +27,7 @@
     <string name="invalid_user">Usuário inválido, faça login novamente...</string>
     <string name="counter_invalid">Balcão não é válido</string>
     <string name="launchers_started">Existem lançamentos não enviados, deseja excluí-los?</string>
-    <string name="do_you_want_to_create_another_command">Deseja criar uma nova comanda? Lançamentos não enviados serão perdidos</string>
+    <string name="deseja_nova_comanda">Deseja criar uma nova comanda? Lançamentos não enviados serão perdidos</string>
     <string name="make_login_again">500 - erro, faça login novamente!</string>
     <string name="product_not_exists">Produto pesquisado não existe</string>
     <string name="error_additional_items">500 - erro ao carregar itens adicionais</string>
@@ -161,4 +161,14 @@
     <string name="balcao">Balcão</string>
     <string name="mesas">Mesas</string>
     <string name="check_in_c_mai">Check-in</string>
+    <string name="sim">Sim</string>
+    <string name="nao">Não</string>
+    <string name="digite_maior_que_zero">Digite um número maior que zero</string>
+    <string name="digite_um_numero">Digite um número</string>
+    <string name="quantas_pessoas_na_mesa">Quantas pessoas na mesa?</string>
+    <string name="impossivel_atualizar">Impossível atualizar neste momento, verifique a rede!</string>
+    <string name="lancamento_pendente">Lançamento está aberto, clique em ***sim*** para prosseguir com o pagamento, ou ***não*** para voltar para os balcões</string>
+    <string name="rs">R$</string>
+    <string name="nenhum_grupo_encontrado">Nenhum grupo encontrado</string>
+    <string name="solicite_cadastro_grupos">Não foi possível carregar os grupos. Solicite o cadastro.</string>
 </resources>
