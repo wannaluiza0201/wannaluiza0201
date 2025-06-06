@@ -31,3 +31,5 @@ google-services.json
 
 # Android Profiling
 *.hprof
+/app/src/main/java/br/com/vekttor/icomanda/offline/adiquirente/
+/app/src/main/res/layout/activity_pagamento.xml

@@ -6,6 +6,7 @@ import android.widget.Button
 import br.com.vekttor.icomanda.offline.R
 import br.com.vekttor.icomanda.offline.activity.EnviarComandaActivity
 import br.com.vekttor.icomanda.offline.activity.VerComandaActivity
+import br.com.vekttor.icomanda.offline.adiquirente.servico.impressao.SolicitarImpressao
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaCabecalho
 import br.com.vekttor.icomanda.offline.dado.dto.ProdutoSqlite
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBOperacoes
@@ -16,12 +17,13 @@ import kotlinx.coroutines.withContext
 
 object BtnsCompartilhadosNavGrupoProduto {
 
-    // Configura o listener do botão para abrir a tela de reimpressão do comprovante
+    /**
+     ** Configura o listener do botão para imprimir o comprovante maquineta
+     ** essa função tem que rodar em todas as adiquirentes, tenha cuidado ao mexer
+     */
     fun setarOuvinteImprimir(btn: Button, activity: Activity) {
         btn.setOnClickListener {
-            // Cria uma Intent para abrir a Activity ReimprimirComprovante
-            //val intentReimprimir = Intent(activity, ReimprimirComprovante::class.java)
-            //activity.startActivity(intentReimprimir) // Inicia a Activity
+            SolicitarImpressao.imprimirComprovante(activity)
         }
     }
 
