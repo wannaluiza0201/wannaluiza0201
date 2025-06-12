@@ -1,6 +1,5 @@
 package br.com.vekttor.icomanda.offline.adaptador
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.view.LayoutInflater
