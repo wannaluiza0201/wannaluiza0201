@@ -5,7 +5,7 @@ import android.view.View
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import br.com.vekttor.icomanda.offline.adaptador.AdaptadorProdutos
+import br.com.vekttor.icomanda.offline.adaptador.AdaptadorProduto
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaSqlite
 import br.com.vekttor.icomanda.offline.dado.dto.MesaBalcaoSqlite
 import br.com.vekttor.icomanda.offline.dado.dto.ProdutoDadosRes
@@ -51,7 +51,7 @@ object ProdutosBuscadosHelper {
         lifecycleScope: LifecycleCoroutineScope
     ): Boolean {
         // Cria o adaptador para exibir os produtos buscados, com a quantidade de colunas especificada
-        val adaptador = AdaptadorProdutos(context, produtos, qtdColunasProdutos)
+        val adaptador = AdaptadorProduto(context, produtos, qtdColunasProdutos)
 
         // Variável para indicar se a inserção no banco foi bem-sucedida
         var insertSucesso = false

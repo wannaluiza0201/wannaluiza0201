@@ -14,7 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import br.com.vekttor.icomanda.offline.R
-import br.com.vekttor.icomanda.offline.adaptador.AdaptadorGruposProdutos
+import br.com.vekttor.icomanda.offline.adaptador.AdaptadorGrupoProduto
 import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.dado.dto.BotaoDialogo
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaCabecalho
@@ -351,10 +351,10 @@ class BalcaoActivity : AppCompatActivity() {
     // Configura o adaptador que exibe os grupos de produtos
     private fun configurarAdaptadorGrupos(grupos: Grupos) {
         // Instancia o adaptador passando os grupos e número de colunas
-        val adaptador = AdaptadorGruposProdutos(grupos, qtdColunasGrupos, this@BalcaoActivity)
+        val adaptador = AdaptadorGrupoProduto(grupos, qtdColunasGrupos, this@BalcaoActivity)
 
         // Define o comportamento ao clicar em um grupo
-        adaptador.definirOuvinte(object : AdaptadorGruposProdutos.AoClicarNoItem {
+        adaptador.definirOuvinte(object : AdaptadorGrupoProduto.AoClicarNoItem {
             override fun aoClicar(grupoId: Int, grupoNome: String, grupoPizza: Int) {
                 // Inicia a tela de produtos do grupo selecionado
                 iniciarAtividadeProdutos(grupoId, grupoNome, grupoPizza)

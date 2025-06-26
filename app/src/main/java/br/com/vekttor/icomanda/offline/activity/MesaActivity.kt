@@ -14,10 +14,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import br.com.vekttor.icomanda.offline.R
-import br.com.vekttor.icomanda.offline.adaptador.AdaptadorGruposProdutos
+import br.com.vekttor.icomanda.offline.adaptador.AdaptadorGrupoProduto
 import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.dado.dto.BotaoDialogo
-import br.com.vekttor.icomanda.offline.dado.dto.ComandaResposta
 import br.com.vekttor.icomanda.offline.dado.dto.ProdutoDadosRes
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaCabecalho
 import br.com.vekttor.icomanda.offline.dado.dto.Grupos
@@ -403,10 +402,10 @@ class MesaActivity : AppCompatActivity() {
     // Prepara e configura o RecyclerView que exibe os grupos de produtos.
     private fun prepararRecyclerViewGrupos(grupos: Grupos) {
         // Cria o adaptador, passando os dados dos grupos, número de colunas e contexto da activity.
-        val adaptador = AdaptadorGruposProdutos(grupos, qtdColunasGrupos, this@MesaActivity)
+        val adaptador = AdaptadorGrupoProduto(grupos, qtdColunasGrupos, this@MesaActivity)
 
         // Define o ouvinte de clique nos itens do adaptador (cada grupo).
-        adaptador.definirOuvinte(object : AdaptadorGruposProdutos.AoClicarNoItem {
+        adaptador.definirOuvinte(object : AdaptadorGrupoProduto.AoClicarNoItem {
             override fun aoClicar(grupoId: Int, grupoNome: String, grupoPizza: Int) {
                 // Quando um grupo for clicado, inicia a tela de produtos passando as informações da mesa e do grupo.
                 val intentProduto = Intent(this@MesaActivity, ProdutosActivity::class.java).apply {

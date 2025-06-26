@@ -12,7 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import br.com.vekttor.icomanda.offline.R
-import br.com.vekttor.icomanda.offline.adaptador.AdaptadorProdutos
+import br.com.vekttor.icomanda.offline.adaptador.AdaptadorProduto
 import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaCabecalho
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaSqlite
@@ -56,7 +56,7 @@ class ProdutosActivity : AppCompatActivity() {
     private var clienteNome: String? = null
     private var numeroClientes: Int = 1
     private var numeroColunasProdutos: Int = 2
-    private lateinit var adaptadorProdutos: AdaptadorProdutos
+    private lateinit var adaptadorProduto: AdaptadorProduto
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,8 +147,8 @@ class ProdutosActivity : AppCompatActivity() {
         // Configura ação do botão de finalizar pizza
         btnFinalizarPizza.setOnClickListener {
             // Obtém os sabores selecionados e subgrupos com mínimo não respeitado
-            val saboresSelecionados = adaptadorProdutos.obterSaboresSelecionados()
-            val subgrupoMinimos = adaptadorProdutos.obterSubgruposComMinimosNaoRespeitados()
+            val saboresSelecionados = adaptadorProduto.obterSaboresSelecionados()
+            val subgrupoMinimos = adaptadorProduto.obterSubgruposComMinimosNaoRespeitados()
 
             when {
                 // Nenhum sabor selecionado
@@ -281,18 +281,18 @@ class ProdutosActivity : AppCompatActivity() {
         }.toSet()
 
         // Inicializa o adaptador com os itens e define no RecyclerView
-        adaptadorProdutos = AdaptadorProdutos(this, itens, numeroColunasProdutos)
-        recyclerProdutos.adapter = adaptadorProdutos
+        adaptadorProduto = AdaptadorProduto(this, itens, numeroColunasProdutos)
+        recyclerProdutos.adapter = adaptadorProduto
 
         // Define o ID do produto principal já armazenado no SQLite (se houver)
-        adaptadorProdutos.definirProdutoPrincipalSqliteId(idProdutoSqlite)
+        adaptadorProduto.definirProdutoPrincipalSqliteId(idProdutoSqlite)
 
         // Recupera a quantidade máxima de sabores (se houver um produto selecionado)
         val saboresMax = itens.filterIsInstance<ItemListaProduto.ProdutoItem>()
             .firstOrNull { it.produto.id == idSelecionado }?.produto?.saboresMaximo
 
         // Configura o modo de seleção de sabores caso seja um grupo de pizza
-        adaptadorProdutos.configurarModoPizza(
+        adaptadorProduto.configurarModoPizza(
             ehPizza = grupoPizza == 1,
             indicesPrincipais = indicesPrincipais,
             saboresMax = saboresMax,
@@ -300,10 +300,10 @@ class ProdutosActivity : AppCompatActivity() {
         )
 
         // Define qual produto está selecionado (se houver)
-        adaptadorProdutos.definirProdutoPrincipalSelecionado(idSelecionado)
+        adaptadorProduto.definirProdutoPrincipalSelecionado(idSelecionado)
 
         // Define o ouvinte de clique no produto para tratar a seleção
-        adaptadorProdutos.definirOuvinteClique { produtoCodigo ->
+        adaptadorProduto.definirOuvinteClique { produtoCodigo ->
             val produto = (itens.find {
                 it is ItemListaProduto.ProdutoItem && it.produto.id == produtoCodigo
             } as? ItemListaProduto.ProdutoItem)?.produto
@@ -313,7 +313,7 @@ class ProdutosActivity : AppCompatActivity() {
         }
 
         // Define o ouvinte de toque longo no produto para excluir o último inserido
-        adaptadorProdutos.definirOuvinteToque { produtoCodigo ->
+        adaptadorProduto.definirOuvinteToque { produtoCodigo ->
             lifecycleScope.launch {
                 crudCompartilhados.deletarUtimoProdutoInserido(produtoCodigo)
             }
@@ -345,7 +345,7 @@ class ProdutosActivity : AppCompatActivity() {
                 // 🍕 Caso o grupo seja de pizza
                 if (grupoPizza == 1) {
                     atualizarEstadoBotaoConfirmar()
-                    adaptadorProdutos.definirProdutoPrincipalSqliteId(idProdutoSqlite)
+                    adaptadorProduto.definirProdutoPrincipalSqliteId(idProdutoSqlite)
 
                     // Exibe o spinner enquanto busca os opcionais
                     barraProgresso.visibility = View.VISIBLE
@@ -462,12 +462,12 @@ class ProdutosActivity : AppCompatActivity() {
         val btnAdicionar = dialogView.findViewById<Button>(R.id.btnAdicionarDialog)
 
         // Busca o nome do produto principal (pizza base) e os sabores selecionados
-        val nomePrincipal = adaptadorProdutos.obterNomeProdutoPrincipal() ?: "Pizza"
-        val sabores = adaptadorProdutos.obterSaboresSelecionados()
-        val adicionais = adaptadorProdutos.obterSaboresSelecionados(false)
+        val nomePrincipal = adaptadorProduto.obterNomeProdutoPrincipal() ?: "Pizza"
+        val sabores = adaptadorProduto.obterSaboresSelecionados()
+        val adicionais = adaptadorProduto.obterSaboresSelecionados(false)
 
         // Filtra a lista de produtos para obter os detalhes dos sabores selecionados
-        val todosProdutos = adaptadorProdutos.itens
+        val todosProdutos = adaptadorProduto.itens
             .filterIsInstance<ItemListaProduto.ProdutoItem>()
             .map { it.produto }
 

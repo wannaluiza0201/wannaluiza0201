@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  * Suporta dois tipos de item: produtos e títulos de subgrupos.
  * Pode operar em modo normal ou modo "pizza", que trata seleção de sabores e adicionais.
  */
-class AdaptadorProdutos(
+class AdaptadorProduto(
     private val contexto: Context,
     val itens: List<Any>, // Pode conter produtos ou títulos de subgrupo
     private val numeroColunas: Int
@@ -77,7 +77,7 @@ class AdaptadorProdutos(
             SubgrupoViewHolder(view)
         } else {
             val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.card_produtos, parent, false)
+                .inflate(R.layout.card_produto, parent, false)
             ProdutoViewHolder(view)
         }
     }

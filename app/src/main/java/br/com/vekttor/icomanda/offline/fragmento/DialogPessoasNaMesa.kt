@@ -28,7 +28,7 @@ class DialogPessoasNaMesa(
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val builder = AlertDialog.Builder(requireContext()) // Cria o construtor do diálogo
         val inflater = requireActivity().layoutInflater
-        val view = inflater.inflate(R.layout.dialog_pessoas_na_mesa, null) // Infla o layout XML personalizado
+        val view = inflater.inflate(R.layout.dialog_pessoa_na_mesa, null) // Infla o layout XML personalizado
 
         // Referência ao EditText e definição para aceitar apenas números
         val edtPessoas = view.findViewById<EditText>(R.id.edtPessoas).apply {

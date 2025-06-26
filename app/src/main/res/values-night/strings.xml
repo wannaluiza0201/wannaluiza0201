@@ -171,4 +171,27 @@
     <string name="rs">R$</string>
     <string name="nenhum_grupo_encontrado">Nenhum grupo encontrado</string>
     <string name="solicite_cadastro_grupos">Não foi possível carregar os grupos. Solicite o cadastro.</string>
+    <string name="nome_do_item">nome do item</string>
+    <string name="rs_00_00">R$ 999,99</string>
+    <string name="observa_es_para_esse_subitem">Observações para esse subitem</string>
+    <string name="itens_lancados">Itens lançados:</string>
+    <string name="imprimir">Imprimir</string>
+    <string name="pagamento">Pagamento</string>
+    <string name="subtotal_00_00">Subtotal\nR$ 00,00</string>
+    <string name="servico_00_00">Serviço: 00%\nR$ 00,00</string>
+    <string name="courvet_00_00">Courvet\nR$ 00,00</string>
+    <string name="desconto_00_00">Desconto: 00%\nR$ 00,00</string>
+    <string name="total_00_00">Total:\n R$ 00,00</string>
+    <string name="sem_lancamentos_retorne_e_faca_um_lancamento">Sem lançamentos,\nretorne e faça um lançamento...</string>
+    <string name="listar_pagamentos_pendentes">Listar Pagamentos pendentes</string>
+    <string name="reimprimir_comanda">Reimprimir comanda?</string>
+    <string name="valor_a_pagar">Valor a pagar</string>
+    <string name="credito">Crédito</string>
+    <string name="debito">Débito</string>
+    <string name="Pix">pix</string>
+    <string name="Voucher">voucher</string>
+    <string name="valor_maximo_0_00">Valor Máximo R$: 0,00</string>
+    <string name="passe_insira_ou_aproxime_o_cartao">Passe, insira ou aproxime o cartão...</string>
+    <string name="itempai">itemPai</string>
+    <string name="itemfilho">itemFilho</string>
 </resources>

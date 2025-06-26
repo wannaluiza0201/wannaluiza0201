@@ -24,11 +24,11 @@ import java.io.FileInputStream
  * @param quantidadeColunas Define o layout (largura, altura, texto) com base no número de colunas.
  * @param context Contexto necessário para carregar imagens locais (SVG, PNG, etc.).
  */
-class AdaptadorGruposProdutos(
+class AdaptadorGrupoProduto(
     private val grupos: Grupos,
     private val quantidadeColunas: Int,
     private val context: Context
-) : RecyclerView.Adapter<AdaptadorGruposProdutos.GrupoViewHolder>() {
+) : RecyclerView.Adapter<AdaptadorGrupoProduto.GrupoViewHolder>() {
 
     /**
      * Interface para capturar clique nos itens da lista.
@@ -51,7 +51,7 @@ class AdaptadorGruposProdutos(
      */
     override fun onCreateViewHolder(pai: ViewGroup, tipoDeVisualizacao: Int): GrupoViewHolder {
         val view = LayoutInflater.from(pai.context)
-            .inflate(R.layout.card_grupos, pai, false)
+            .inflate(R.layout.card_grupo, pai, false)
         return GrupoViewHolder(view)
     }
 
