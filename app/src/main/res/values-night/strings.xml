@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">iComanda</string>
+    <string name="app_name">Garçom iComanda</string>
     <string name="btn_scan">Escanear QRCode</string>
     <string name="txtmaininfo1">Clique no botão abaixo, aponte a câmera para o QRCode, para poder conectar este dispositivo ao servidor:</string>
     <string name="printer_test">Testar impressora</string>
