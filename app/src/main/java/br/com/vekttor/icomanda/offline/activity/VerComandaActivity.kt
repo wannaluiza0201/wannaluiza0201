@@ -145,7 +145,7 @@ class VerComandaActivity : AppCompatActivity() {
                                     if (respostaImprimir.code() == 200) {
                                         TextToasts.short(
                                             this@VerComandaActivity,
-                                            R.string.imprimindo
+                                            R.string.nao_imprime_pelo_core
                                         )
                                     } else {
                                         TextToasts.long(

@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import br.com.vekttor.icomanda.offline.R
+import br.com.vekttor.icomanda.offline.adiquirente.servico.pagamento.PagamentoActivity
 import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaPostProcessarPagamento
 import br.com.vekttor.icomanda.offline.dado.dto.FormaPagamento
@@ -210,23 +211,23 @@ class TipoPagamentoActivity : AppCompatActivity() {
                             dados.prePagamentoId, comandaCodigo
                         )
 
-                        // Navega para a tela de pagamento da GetNet
-//                        val intentGetNet = Intent(
-//                            this@TipoPagamentoActivity, GetNetPagamento::class.java
-//                        )
-//                        intentGetNet.putExtra("prePagamentoId", dados.prePagamentoId)
-//                        intentGetNet.putExtra("comandaCodigo", comandaCodigo)
-//                        intentGetNet.putExtra("comandaTipo", comandaTipo)
-//                        intentGetNet.putExtra("valorPagamento", valorPagamento)
-//                        intentGetNet.putExtra("valorPagamentoGetNet", valorPagamentoGetNet)
-//                        intentGetNet.putExtra("adiantamento", adiantamento)
-//                        intentGetNet.putExtra("tipoAtendimento", tipoAtendimento)
-//                        intentGetNet.putExtra("tipoPagamento", tipoPagamento)
-//                        intentGetNet.putExtra("callerId", callerId)
-//                        startActivity(intentGetNet)
-//
-//                        delay(2000)
-//                        visualizarEsconderBotoesProgresso(false)
+                        //Navega para a tela de pagamento da GetNet
+                        val intentGetNet = Intent(
+                            this@TipoPagamentoActivity, PagamentoActivity::class.java
+                        )
+                        intentGetNet.putExtra("prePagamentoId", dados.prePagamentoId)
+                        intentGetNet.putExtra("comandaCodigo", comandaCodigo)
+                        intentGetNet.putExtra("comandaTipo", comandaTipo)
+                        intentGetNet.putExtra("valorPagamento", valorPagamento)
+                        intentGetNet.putExtra("valorPagamentoGetNet", valorPagamentoGetNet)
+                        intentGetNet.putExtra("adiantamento", adiantamento)
+                        intentGetNet.putExtra("tipoAtendimento", tipoAtendimento)
+                        intentGetNet.putExtra("tipoPagamento", tipoPagamento)
+                        intentGetNet.putExtra("callerId", callerId)
+                        startActivity(intentGetNet)
+
+                        delay(2000)
+                        visualizarEsconderBotoesProgresso(false)
                     } ?: run {
                         TextToasts.long(
                             this@TipoPagamentoActivity, R.string.erro_ao_enviar_pag_api

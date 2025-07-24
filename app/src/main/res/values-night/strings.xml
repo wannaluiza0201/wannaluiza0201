@@ -194,4 +194,5 @@
     <string name="passe_insira_ou_aproxime_o_cartao">Passe, insira ou aproxime o cartão...</string>
     <string name="itempai">itemPai</string>
     <string name="itemfilho">itemFilho</string>
+    <string name="nao_imprime_pelo_core">Impressão não funciona pelo core da aplicação</string>
 </resources>
