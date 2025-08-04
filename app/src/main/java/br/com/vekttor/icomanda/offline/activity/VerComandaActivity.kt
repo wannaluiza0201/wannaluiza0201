@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import br.com.vekttor.icomanda.offline.R
 import br.com.vekttor.icomanda.offline.adaptador.AdaptadorComandaItem
+import br.com.vekttor.icomanda.offline.adiquirente.servico.impressao.SolicitarImpressao
 import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.dado.api.ClienteRetrofit
 import br.com.vekttor.icomanda.offline.dado.dto.BotaoDialogo
@@ -28,17 +29,14 @@ import br.com.vekttor.icomanda.offline.dado.sqlite.DBOperacoes
 import br.com.vekttor.icomanda.offline.fragmento.DialogGenerico
 import br.com.vekttor.icomanda.offline.fragmento.DialogPagamentoPendente
 import br.com.vekttor.icomanda.offline.fragmento.DialogPessoasNaMesa
+import br.com.vekttor.icomanda.offline.utilitario.ImpressaoConferencia
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
 import br.com.vekttor.icomanda.offline.utilitario.ValoresUteis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlin.compareTo
 import kotlin.coroutines.resume
-import kotlin.text.isNotEmpty
-import kotlin.text.orEmpty
-import kotlin.text.toFloat
 
 class VerComandaActivity : AppCompatActivity() {
     private lateinit var crudCompartilhados: CRUDCompartilhados
@@ -130,15 +128,19 @@ class VerComandaActivity : AppCompatActivity() {
                                             )
                                         } else null
 
-//                                    val imgImpressao = ImpressaoConferencia.processarArquivo(
-//                                        this@VerComandaActivity,
-//                                        buscarEmpresa(),
-//                                        logoBitmap,
-//                                        comandaBuscada!!,
-//                                        buscarImprimeZerado()
-//                                    )
-//
-//                                    GerenciadorImpressao.imprimirImagem(imgImpressao)
+                                    val imgImpressao = ImpressaoConferencia.processarArquivo(
+                                        this@VerComandaActivity,
+                                        buscarEmpresa(),
+                                        logoBitmap,
+                                        comandaBuscada!!,
+                                        buscarImprimeZerado()
+                                    )
+
+                                    //a partir daqui tem que enviar a impressão conforme a adiquirente
+                                    //GerenciadorImpressao.imprimirImagem(imgImpressao)
+                                    SolicitarImpressao.imprimirImagem(
+                                        this@VerComandaActivity, imgImpressao
+                                    )
 
                                     val respostaImprimir =
                                         serviceRetrofit.solicitarConferencia(comandaNumero!!)

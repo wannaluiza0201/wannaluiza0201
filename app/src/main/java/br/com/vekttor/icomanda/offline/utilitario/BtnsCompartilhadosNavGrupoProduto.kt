@@ -23,7 +23,7 @@ object BtnsCompartilhadosNavGrupoProduto {
      */
     fun setarOuvinteImprimir(btn: Button, activity: Activity) {
         btn.setOnClickListener {
-            SolicitarImpressao.imprimirComprovante(activity)
+            SolicitarImpressao.imprimirTexto(activity)
         }
     }
 
