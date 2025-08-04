@@ -110,7 +110,7 @@
     <string name="total_0_00">Total: R$ 0,00</string>
     <string name="nome_do_cliente">Nome do cliente</string>
     <string name="mais">+</string>
-    <string name="reimprimir_ultimo_ncomprovante">Reimprimir último comprovante</string>
+    <string name="reimprimir_ultimo_ncomprovante">Reimprimir último\ncomprovante</string>
     <string name="ver">Ver</string>
     <string name="confirmar">Confirmar</string>
     <string name="enviar">Enviar</string>
