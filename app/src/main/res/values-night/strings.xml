@@ -44,7 +44,7 @@
     <string name="sem_lancamentos">Não há lançamentos</string>
     <string name="enviado_com_sucesso">Enviado com sucesso!</string>
     <string name="imprimindo">Imprimindo</string>
-    <string name="erro_ao_imprimir">Erro ao imprimir</string>
+    <string name="erro_ao_imprimir">Erro ao imprimir </string>
     <string name="sem_conexao">Sem conexão com o servidor</string>
     <string name="repetir_login">Falha de conexão com o servidor, por favor, faça login novamente</string>
     <string name="erro_buscar_detalhes">Erro ao buscar detalhes do item</string>

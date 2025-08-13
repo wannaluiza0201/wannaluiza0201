@@ -2,7 +2,6 @@ package br.com.vekttor.icomanda.offline.activity
 
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -29,7 +28,6 @@ import br.com.vekttor.icomanda.offline.dado.sqlite.DBOperacoes
 import br.com.vekttor.icomanda.offline.fragmento.DialogGenerico
 import br.com.vekttor.icomanda.offline.fragmento.DialogPagamentoPendente
 import br.com.vekttor.icomanda.offline.fragmento.DialogPessoasNaMesa
-import br.com.vekttor.icomanda.offline.utilitario.ImpressaoConferencia
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
 import br.com.vekttor.icomanda.offline.utilitario.ValoresUteis
 import kotlinx.coroutines.Dispatchers
@@ -117,47 +115,51 @@ class VerComandaActivity : AppCompatActivity() {
 
                             try {
                                 if (comandaNumero != null && comandaNumero!! > 0) {
-                                    val serviceRetrofit =
-                                        ClienteRetrofit.create(this@VerComandaActivity)
-
-                                    val logoBuscada = serviceRetrofit.buscarLogo()
-                                    logoBitmap =
-                                        if (logoBuscada.isSuccessful && logoBuscada.body() != null) {
-                                            BitmapFactory.decodeStream(
-                                                logoBuscada.body()!!.byteStream()
-                                            )
-                                        } else null
-
-                                    val imgImpressao = ImpressaoConferencia.processarArquivo(
-                                        this@VerComandaActivity,
-                                        buscarEmpresa(),
-                                        logoBitmap,
-                                        comandaBuscada!!,
-                                        buscarImprimeZerado()
-                                    )
+//                                    val serviceRetrofit =
+//                                        ClienteRetrofit.create(this@VerComandaActivity)
+//
+//                                    val logoBuscada = serviceRetrofit.buscarLogo()
+//                                    logoBitmap =
+//                                        if (logoBuscada.isSuccessful && logoBuscada.body() != null) {
+//                                            BitmapFactory.decodeStream(
+//                                                logoBuscada.body()!!.byteStream()
+//                                            )
+//                                        } else null
+//
+//                                    val imgImpressao = ImpressaoConferencia.processarArquivo(
+//                                        this@VerComandaActivity,
+//                                        buscarEmpresa(),
+//                                        logoBitmap,
+//                                        comandaBuscada!!,
+//                                        buscarImprimeZerado()
+//                                    )
 
                                     //a partir daqui tem que enviar a impressão conforme a adiquirente
                                     //GerenciadorImpressao.imprimirImagem(imgImpressao)
-                                    SolicitarImpressao.imprimirImagem(
-                                        this@VerComandaActivity, imgImpressao
+                                    SolicitarImpressao.processarArquivo(
+                                        this@VerComandaActivity, comandaNumero!!
                                     )
 
-                                    val respostaImprimir =
-                                        serviceRetrofit.solicitarConferencia(comandaNumero!!)
-                                    if (respostaImprimir.code() == 200) {
-                                        TextToasts.short(
-                                            this@VerComandaActivity,
-                                            R.string.nao_imprime_pelo_core
-                                        )
-                                    } else {
-                                        TextToasts.long(
-                                            this@VerComandaActivity,
-                                            R.string.erro_ao_imprimir
-                                        )
-                                    }
+//                                    val respostaImprimir =
+//                                        serviceRetrofit.solicitarConferencia(comandaNumero!!)
+//                                    if (respostaImprimir.code() == 200) {
+//                                        TextToasts.short(
+//                                            this@VerComandaActivity,
+//                                            R.string.nao_imprime_pelo_core
+//                                        )
+//                                    } else {
+//                                        TextToasts.long(
+//                                            this@VerComandaActivity,
+//                                            R.string.erro_ao_imprimir
+//                                        )
+//                                    }
                                 }
                             } catch (e: Exception) {
-                                TextToasts.long(this@VerComandaActivity, R.string.erro_ao_imprimir)
+                                TextToasts.long(
+                                    this@VerComandaActivity,
+                                    R.string.erro_ao_imprimir,
+                                    e.message.toString()
+                                )
                                 e.printStackTrace()
                             }
                         }
