@@ -1,7 +1,6 @@
 package br.com.vekttor.icomanda.offline.activity
 
 import android.content.Intent
-import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -59,7 +58,6 @@ class VerComandaActivity : AppCompatActivity() {
     private var sequencia: Int? = null
     private var comandaNumero: Int? = null
     private var comandaTipo: String = "mesa"
-    private var logoBitmap: Bitmap? = null
     private var pediuConta: Boolean = false
 
     // Função chamada ao criar a Activity
@@ -115,24 +113,6 @@ class VerComandaActivity : AppCompatActivity() {
 
                             try {
                                 if (comandaNumero != null && comandaNumero!! > 0) {
-//                                    val serviceRetrofit =
-//                                        ClienteRetrofit.create(this@VerComandaActivity)
-//
-//                                    val logoBuscada = serviceRetrofit.buscarLogo()
-//                                    logoBitmap =
-//                                        if (logoBuscada.isSuccessful && logoBuscada.body() != null) {
-//                                            BitmapFactory.decodeStream(
-//                                                logoBuscada.body()!!.byteStream()
-//                                            )
-//                                        } else null
-//
-//                                    val imgImpressao = ImpressaoConferencia.processarArquivo(
-//                                        this@VerComandaActivity,
-//                                        buscarEmpresa(),
-//                                        logoBitmap,
-//                                        comandaBuscada!!,
-//                                        buscarImprimeZerado()
-//                                    )
 
                                     //a partir daqui tem que enviar a impressão conforme a adiquirente
                                     //GerenciadorImpressao.imprimirImagem(imgImpressao)
@@ -199,8 +179,8 @@ class VerComandaActivity : AppCompatActivity() {
                     .setNegativeButton("Não") { dialog, _ ->
                         // Volta para a tela inicial se o usuário não quiser continuar
                         startActivity(Intent(
-                                this@VerComandaActivity, HomeActivity::class.java
-                            ))
+                            this@VerComandaActivity, HomeActivity::class.java
+                        ))
                         finish()
                     }
                     .create()
@@ -362,22 +342,6 @@ class VerComandaActivity : AppCompatActivity() {
 //
 //        // Inicia a nova activity
 //        startActivity(intentConsultaPagamento)
-    }
-
-    // Busca a razão social da empresa salva na tabela de sessão do banco local
-    private suspend fun buscarEmpresa(): String {
-        return crudCompartilhados.buscarStringTabela(
-            DBConstantes.TABELA_SESSAO, DBConstantes.COLUNA_SESSAO_RAZAO_SOCIAL
-        ).toString()
-    }
-
-    // Verifica se o sistema está configurado para imprimir itens com valor zerado
-    private suspend fun buscarImprimeZerado(): Boolean {
-        val imprimeZerado = crudCompartilhados.buscarStringTabela(
-            DBConstantes.TABELA_PREFERENCIAS_SISTEMA,
-            DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_MOSTRAR_VALORES_ZERADOS
-        )
-        return imprimeZerado == "1"
     }
 
     // Busca e define o modo de atendimento (ex: mesa, balcão) a partir das preferências do sistema
