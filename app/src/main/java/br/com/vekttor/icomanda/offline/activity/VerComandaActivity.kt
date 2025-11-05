@@ -52,6 +52,10 @@ class VerComandaActivity : AppCompatActivity() {
     private lateinit var btnImprimirComanda: Button
     private lateinit var btnModalPagamento: Button
     private lateinit var modoAtendimento: String
+    private lateinit var btnTransferir: Button
+    private lateinit var btnCancelarComanda: Button
+    private lateinit var btnInfo: Button
+
 
     private var comandaBuscada: ComandaResposta? = null
     private var mesaFloat: Float? = null
@@ -59,6 +63,8 @@ class VerComandaActivity : AppCompatActivity() {
     private var comandaNumero: Int? = null
     private var comandaTipo: String = "mesa"
     private var pediuConta: Boolean = false
+    private var ultimaComanda: Int = 0
+
 
     // Função chamada ao criar a Activity
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -196,18 +202,16 @@ class VerComandaActivity : AppCompatActivity() {
     private fun initializeViews() {
         txtNotLaunchersInOrder = findViewById(R.id.txtNotLaunchersInOrder)
         txtTableCounterViewAccAct = findViewById(R.id.txtTableCounterViewAccAct)
-        txtSubtotalViewAccAct = findViewById(R.id.txtSubtotalViewAccAct)
-        txtServicoViewAccAtc = findViewById(R.id.txtServicoViewAccAtc)
-        txtCourvetViewAccAct = findViewById(R.id.txtCourvetViewAccAct)
-        txtDescontoViewAccAct = findViewById(R.id.txtDescontoViewAccAct)
-        txtTotalViewAccAct = findViewById(R.id.txtTotalViewAccAct)
         txtClientNameInOrder = findViewById(R.id.txtClientNameInOrder)
         txtObsInOrderSeted = findViewById(R.id.txtObsInOrderSeted)
         recyclerViewItensInOrderView = findViewById(R.id.recyclerViewItensInOrderView)
         btnPrePagamentosDiag = findViewById(R.id.btnPrePagamentosDiag)
-        progressBarViewAccountAct = findViewById(R.id.progressBarViewAccountAct)
+        progressBarViewAccountAct = findViewById(R.id.progressBarVerComanda)
         btnImprimirComanda = findViewById(R.id.btnPrintViewAccountAct)
         btnModalPagamento = findViewById(R.id.btnModalPagamento)
+        btnTransferir = findViewById(R.id.btnTransferirMesa)
+        btnCancelarComanda = findViewById(R.id.btnCancelarComanda)
+        btnInfo = findViewById(R.id.btnInfo)
     }
 
     private suspend fun verificarExigirPessoasNaMesa(): Boolean {

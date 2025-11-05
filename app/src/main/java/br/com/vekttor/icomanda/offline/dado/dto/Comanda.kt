@@ -1,6 +1,7 @@
 package br.com.vekttor.icomanda.offline.dado.dto
 
 import com.google.gson.annotations.SerializedName
+import java.math.BigDecimal
 
 data class ComandaResposta(
     val comanda: ComandaResCabecalho
@@ -111,4 +112,37 @@ data class PrePagamentoResposta(
 data class PrePagamentoPostResposta(
     val mensagem: String,
     @SerializedName("pre_pagamento_id") val prePagamentoId: Int
+)
+
+data class ValorResponse(
+    val total: BigDecimal,
+    @SerializedName("message")
+    val mensagem: String?,
+    val taxa: BigDecimal,
+    val desconto: BigDecimal
+)
+
+
+data class TaxaDescontoRequest(
+    val tax: String,
+    val desconto: String,
+    @SerializedName("autorizacao_motivo") val autorizacaoMotivo: String = "",
+    @SerializedName("autorizacao_id") val autorizacaoId: Int = 0
+)
+
+data class TransferirComandaRequest(
+    @SerializedName("comanda_id_origem") val comandaIdOrigem: Int,
+    @SerializedName("mesa_destino") val mesaDestino: Int
+)
+
+data class TransferirComandaResponse(
+    val status: String,
+    val dados: DadosComandaDestino
+)
+
+data class DadosComandaDestino(
+    @SerializedName("comanda_tipo_destino") val tipo: String,
+    @SerializedName("comanda_mesa_destino") val mesa: Int,
+    @SerializedName("comanda_sequencia_destino") val sequencia: Int,
+    @SerializedName("comanda_id_destino") val id: Int
 )

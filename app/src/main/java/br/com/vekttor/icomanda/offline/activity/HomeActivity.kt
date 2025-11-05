@@ -10,6 +10,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -25,6 +26,7 @@ import br.com.vekttor.icomanda.offline.adaptador.AdaptadorMesa
 import br.com.vekttor.icomanda.offline.dado.api.ClienteRetrofit
 import br.com.vekttor.icomanda.offline.dado.dto.BotaoDialogo
 import br.com.vekttor.icomanda.offline.dado.dto.StatusRes
+import br.com.vekttor.icomanda.offline.dado.sqlite.CRUDCompartilhados
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBConstantes
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBOperacoes
 import br.com.vekttor.icomanda.offline.fragmento.DialogGenerico
@@ -32,6 +34,8 @@ import br.com.vekttor.icomanda.offline.utilitario.ObterDataHora
 import br.com.vekttor.icomanda.offline.utilitario.RequisitarTokenAutenticacao
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
 import br.com.vekttor.icomanda.offline.utilitario.Cores
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,16 +47,20 @@ import kotlinx.coroutines.withContext
 @SuppressLint("MissingSuperCall")
 class HomeActivity : AppCompatActivity() {
     private lateinit var dbOperacoes: DBOperacoes
+    private lateinit var crudCompartilhados: CRUDCompartilhados
     private lateinit var recyclerViewMesas: RecyclerView
     private lateinit var recyclerViewBalcoes: RecyclerView
     private lateinit var recyclerViewCheckins: RecyclerView
     private lateinit var recyclerViewCheckouts: RecyclerView
-    private lateinit var btnMesas: Button
-    private lateinit var btnBalcoes: Button
-    private lateinit var btnSair: Button
-    private lateinit var btnSuporte: Button
+    private lateinit var btnMesas: MaterialButton
+    private lateinit var btnBalcao: MaterialButton
+    private lateinit var btnSair: ImageButton
+    private lateinit var btnSuporte: ImageButton
+    private lateinit var btnCaixa: ImageButton
+    private lateinit var btnFecharCaixa: ImageButton
     private lateinit var barraProgresso: ProgressBar
     private lateinit var editNumeroPraBuscar: EditText
+    private lateinit var txtCaixa: TextView
     private lateinit var txtUsuario: TextView
     private lateinit var txtCliente: TextView
 
@@ -63,6 +71,12 @@ class HomeActivity : AppCompatActivity() {
     private var numeroCheckouts: Int = 0
     private var trabalhoProcessamento: Job? = null
     private var tipoAtendimento: String = ""
+    private var tipoAtendimentoUsuario: String = ""
+    private var deveEncerrarSessao = false
+    private var existeCaixaAberto = false
+    private var podeAbrirCaixa = false
+    private var podeEditar = false
+    private var primeiraRequisicaoForcada = true
 
     /**
      * Método chamado ao criar a Activity. Inicializa a interface,
@@ -123,7 +137,7 @@ class HomeActivity : AppCompatActivity() {
 
             numeroMesas = buscarValorInteiroNoBanco(
                 DBConstantes.TABELA_PREFERENCIAS_SISTEMA,
-                DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_MESAS
+                DBConstantes.COLUNA_PREFERENCIAS_CAIXA_MESAS
             ) ?: numeroMesas
 
             while (isActive) {
@@ -138,19 +152,26 @@ class HomeActivity : AppCompatActivity() {
      * Inicializa as views da interface
      */
     private fun inicializarViews() {
-        txtUsuario = findViewById(R.id.txtUser)
         txtCliente = findViewById(R.id.txtClient)
+        txtCaixa = findViewById(R.id.txtCaixa)
+        txtUsuario = findViewById(R.id.txtUsuario)
         recyclerViewMesas = findViewById(R.id.recycler_mesas)
         recyclerViewBalcoes = findViewById(R.id.recycler_balcao)
         recyclerViewCheckins = findViewById(R.id.recycler_checkin)
         recyclerViewCheckouts = findViewById(R.id.recycler_checkout)
-        btnMesas = findViewById(R.id.btnMesas)
-        btnBalcoes = findViewById(R.id.btnBalcao)
         btnSair = findViewById(R.id.btnSair)
-        btnSuporte = findViewById(R.id.btnSuporte)
+        btnSuporte = findViewById<ImageButton>(R.id.btnSuporte)
+        btnCaixa = findViewById<ImageButton>(R.id.btnCaixa)
+        btnFecharCaixa = findViewById<ImageButton>(R.id.btnFecharCaixa)
         barraProgresso = findViewById(R.id.progsBarHomeAct)
         editNumeroPraBuscar = findViewById(R.id.editTableCounterNumberHomeAct)
         editNumeroPraBuscar.clearFocus()
+        btnMesas = findViewById(R.id.btnMesas)
+        btnBalcao = findViewById(R.id.btnBalcao)
+        val toggleGroup = findViewById<MaterialButtonToggleGroup>(R.id.toggleTipoAtendimento)
+
+        btnMesas.isCheckable = true
+        btnBalcao.isCheckable = true
     }
 
     /**
@@ -391,13 +412,13 @@ class HomeActivity : AppCompatActivity() {
      */
     private fun configurarListenersBotoes(statusDados: StatusRes) {
         // Atualiza os textos dos botões conforme o modo atual de atendimento
-        btnBalcoes.text = if (tipoAtendimento == getString(R.string.checkin))
+        btnBalcao.text = if (tipoAtendimento == getString(R.string.checkin))
             getString(R.string.check_out_c_mai) else getString(R.string.balcao)
         btnMesas.text = if (tipoAtendimento == getString(R.string.checkin))
             getString(R.string.check_in_c_mai) else getString(R.string.mesas)
 
         // Define o comportamento do botão "Balcão" (ou "Check-out")
-        btnBalcoes.setOnClickListener {
+        btnBalcao.setOnClickListener {
             if (tipoAtendimento == "checkin") {
                 // Exibe a lista de check-outs e oculta as outras
                 atualizarVisibilidade(

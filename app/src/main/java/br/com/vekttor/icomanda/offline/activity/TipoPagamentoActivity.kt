@@ -73,7 +73,7 @@ class TipoPagamentoActivity : AppCompatActivity() {
         btnCredito = findViewById(R.id.btnCredito)
         btnDebito = findViewById(R.id.btnDebito)
         btnPix = findViewById(R.id.btnPix)
-        btnVoucher = findViewById(R.id.btnvoucher)
+        btnVoucher = findViewById(R.id.btnVoucher)
         btnCancelarPag = findViewById(R.id.btnCancelarPag)
         txtAguardandoOpcPagAct = findViewById(R.id.txtAguardandoOpcPagAct)
         progressBarOpcPagaAct = findViewById(R.id.progressBarOpcPagaAct)

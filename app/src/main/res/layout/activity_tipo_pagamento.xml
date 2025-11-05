@@ -12,87 +12,129 @@
         android:id="@+id/editValorPagamento"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
         android:ems="10"
         android:hint="@string/valor_a_pagar"
         android:inputType="numberDecimal"
         android:textAlignment="center"
-        android:textSize="20sp"
+        android:textSize="40sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <Button
-        android:id="@+id/btnCredito"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginEnd="32dp"
-        android:background="@drawable/button_bg"
-        android:text="@string/credito"
-        android:textColor="@color/white"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/txtValorMaximo"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtValorMaximo" />
-
-    <Button
-        android:id="@+id/btnDebito"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginEnd="32dp"
-        android:background="@drawable/button_bg"
-        android:text="@string/debito"
-        android:textColor="@color/white"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnCredito" />
-
-    <Button
-        android:id="@+id/btnPix"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginEnd="32dp"
-        android:background="@drawable/button_bg"
-        android:text="@string/Pix"
-        android:textColor="@color/white"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnDebito" />
-
-    <Button
-        android:id="@+id/btnvoucher"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginEnd="32dp"
-        android:background="@drawable/button_bg"
-        android:text="@string/Voucher"
-        android:textColor="@color/white"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnPix" />
+        app:layout_constraintVertical_chainStyle="packed" />
 
     <TextView
         android:id="@+id/txtValorMaximo"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginEnd="8dp"
-        android:gravity="center"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="20dp"
         android:text="@string/valor_maximo_0_00"
         android:textSize="16sp"
-        app:layout_constraintEnd_toStartOf="@+id/editValorPagamento"
-        app:layout_constraintHorizontal_bias="0.523"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@+id/editValorPagamento"
+        app:layout_constraintBottom_toTopOf="@+id/flowPagamentos"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCredito"
+        style="@style/BotaoPagamento"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:text="@string/credito"
+        app:icon="@drawable/ic_credito"
+        app:iconTint="@android:color/white"
+        app:backgroundTint="@color/laranja"
+        app:iconGravity="textTop"
+        android:layout_margin="8dp"
+        app:iconSize="45dp"
+        android:textSize="13dp"
+        app:iconPadding="7dp"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDebito"
+        style="@style/BotaoPagamento"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:text="@string/debito"
+        app:icon="@drawable/ic_debito"
+        app:iconTint="@android:color/white"
+        app:backgroundTint="@color/roxo_claro"
+        app:iconGravity="textTop"
+        android:layout_margin="8dp"
+        app:iconSize="48dp"
+        android:textSize="13dp"
+        app:iconPadding="7dp"/>
+
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPix"
+        style="@style/BotaoPagamento"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:text="@string/Pix"
+        app:icon="@drawable/ic_qrcode"
+        app:iconTint="@android:color/white"
+        app:backgroundTint="@color/green_500"
+        app:iconGravity="textTop"
+        android:layout_margin="8dp"
+        app:iconSize="48dp"
+        android:textSize="13dp"
+        app:iconPadding="7dp"/>
+
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVoucher"
+        style="@style/BotaoPagamento"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:text="@string/Voucher"
+        app:icon="@drawable/ic_voucher"
+        app:iconTint="@android:color/white"
+        app:backgroundTint="@color/yellow_500"
+        app:iconGravity="textTop"
+        android:layout_margin="8dp"
+        app:iconSize="48dp"
+        android:textSize="13dp"
+        app:iconPadding="7dp"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDinheiro"
+        style="@style/BotaoPagamento"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:text="@string/dinheiro"
+        app:icon="@drawable/ic_dinheiro"
+        app:iconTint="@android:color/white"
+        app:backgroundTint="@color/azul_escuro"
+        app:iconGravity="textTop"
+        android:layout_margin="8dp"
+        app:iconSize="48dp"
+        android:textSize="13dp"
+        app:iconPadding="7dp"/>
+
+    <androidx.constraintlayout.helper.widget.Flow
+        android:id="@+id/flowPagamentos"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="btnCredito,btnDebito,btnPix,btnVoucher,btnDinheiro"
+        app:flow_wrapMode="chain"
+        app:flow_maxElementsWrap="2"
+        app:flow_horizontalGap="16dp"
+        app:flow_verticalGap="16dp"
+        app:flow_horizontalStyle="packed"
+        app:flow_verticalStyle="packed"
+        android:layout_marginTop="10dp"
+        app:layout_constraintTop_toBottomOf="@+id/txtValorMaximo"
+        app:layout_constraintBottom_toTopOf="@+id/txtAguardandoOpcPagAct"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <ProgressBar
         android:id="@+id/progressBarOpcPagaAct"
@@ -100,35 +142,36 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtAguardandoOpcPagAct"
+        app:layout_constraintBottom_toTopOf="@+id/btnCancelarPag"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtAguardandoOpcPagAct" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/txtAguardandoOpcPagAct"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginTop="150dp"
-        android:layout_marginEnd="32dp"
-        android:gravity="center"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="24dp"
         android:text="@string/passe_insira_ou_aproxime_o_cartao"
-        android:textSize="34sp"
+        android:textSize="22sp"
+        android:gravity="center"
         android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/flowPagamentos"
+        app:layout_constraintBottom_toTopOf="@+id/progressBarOpcPagaAct"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
+        app:layout_constraintEnd_toEndOf="parent" />
     <Button
         android:id="@+id/btnCancelarPag"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="56dp"
+        android:layout_marginTop="16dp"
         android:text="@string/cancelar_min"
         android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/progressBarOpcPagaAct"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

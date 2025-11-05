@@ -21,30 +21,91 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
-        android:id="@+id/btnPrintViewAccountAct"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/layout_botoes"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
-        android:layout_marginEnd="32dp"
-        android:layout_marginBottom="32dp"
-        android:background="@drawable/button_bg"
-        android:text="@string/imprimir"
-        android:textColor="@color/white"
+        android:layout_marginBottom="5dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="20dp"
+        android:paddingTop="20dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/txtTotalViewAccAct"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCancelarComanda"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_modelo_botao"
+            android:text=""
+            app:icon="@drawable/ic_cancelar"
+            app:iconGravity="textTop"
+            app:iconPadding="0dp"
+            app:iconTint="@color/white"
+            app:backgroundTint="@color/red_500"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnTransferirMesa"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_modelo_botao"
+            android:text=""
+            app:icon="@drawable/ic_setas_opostas"
+            app:iconGravity="textTop"
+            app:iconPadding="0dp"
+            app:iconTint="@color/white"
+            app:backgroundTint="@color/teal_700"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPrintViewAccountAct"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_modelo_botao"
+            android:text=""
+            app:icon="@drawable/ic_impressora"
+            app:iconGravity="textTop"
+            app:iconPadding="0dp"
+            app:iconTint="@color/white"
+            app:backgroundTint="@color/light_blue_900"
+            android:layout_marginEnd="8dp"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnInfo"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_modelo_botao"
+            android:text=""
+            app:icon="@drawable/ic_informacao"
+            app:iconSize="50dp"
+            app:iconGravity="textTop"
+            app:iconPadding="0dp"
+            app:iconTint="@color/white"
+            app:backgroundTint="@color/roxo" />
+
+    </LinearLayout>
 
     <Button
         android:id="@+id/btnModalPagamento"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="32dp"
+        android:layout_marginStart="15dp"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
         android:background="@drawable/button_bg"
+        app:backgroundTint="@color/green_700"
         android:textColor="@color/white"
         android:text="@string/pagamento"
+        android:paddingStart="30dp"
+        android:textSize="17dp"
         android:enabled="false"
         android:alpha="0.5"
         app:layout_constraintEnd_toEndOf="parent"
@@ -60,80 +121,13 @@
         android:layout_marginEnd="16dp"
         app:layout_constraintBottom_toTopOf="@+id/btnPrePagamentosDiag"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtTableCounterViewAccAct" />
-
-    <TextView
-        android:id="@+id/txtSubtotalViewAccAct"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginBottom="88dp"
-        android:gravity="center"
-        android:text="@string/subtotal_00_00"
-        android:textColor="@color/AzulIcomanda"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/txtServicoViewAccAtc"
-        app:layout_constraintHorizontal_chainStyle="spread"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <TextView
-        android:id="@+id/txtServicoViewAccAtc"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginBottom="88dp"
-        android:gravity="center"
-        android:text="@string/servico_00_00"
-        android:textColor="@color/AzulIcomanda"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/txtCourvetViewAccAct"
-        app:layout_constraintStart_toEndOf="@id/txtSubtotalViewAccAct" />
-
-    <TextView
-        android:id="@+id/txtCourvetViewAccAct"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="88dp"
-        android:gravity="center"
-        android:text="@string/courvet_00_00"
-        android:textColor="@color/AzulIcomanda"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/txtDescontoViewAccAct"
-        app:layout_constraintStart_toEndOf="@id/txtServicoViewAccAtc" />
-
-    <TextView
-        android:id="@+id/txtDescontoViewAccAct"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="88dp"
-        android:gravity="center"
-        android:text="@string/desconto_00_00"
-        android:textColor="@color/AzulIcomanda"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/txtCourvetViewAccAct" />
-
-    <TextView
-        android:id="@+id/txtTotalViewAccAct"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="32dp"
-        android:layout_marginBottom="32dp"
-        android:gravity="center"
-        android:text="@string/total_00_00"
-        android:textColor="@color/AzulIcomanda"
-        android:textSize="24sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtDescontoViewAccAct" />
+        app:layout_constraintTop_toBottomOf="@+id/txtTableCounterViewAccAct"
+        app:layout_constraintVertical_bias="1.0" />
 
     <ProgressBar
-        android:id="@+id/progressBarViewAccountAct"
+        android:id="@+id/progressBarVerComanda"
         style="?android:attr/progressBarStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -152,7 +146,7 @@
         android:textAlignment="center"
         android:textColor="@color/black"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/txtSubtotalViewAccAct"
+        app:layout_constraintBottom_toTopOf="@+id/btnPrePagamentosDiag"
         app:layout_constraintEnd_toStartOf="@+id/txtObsInOrderSeted"
         app:layout_constraintStart_toStartOf="parent" />
 
@@ -166,7 +160,7 @@
         android:textAlignment="center"
         android:textColor="@color/black"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/txtDescontoViewAccAct"
+        app:layout_constraintBottom_toTopOf="@+id/btnPrePagamentosDiag"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/txtClientNameInOrder" />
 
@@ -196,7 +190,7 @@
         android:background="@drawable/bg_amarelo"
         android:text="@string/listar_pagamentos_pendentes"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/txtCourvetViewAccAct"
+        app:layout_constraintBottom_toTopOf="@+id/layout_botoes"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent" />

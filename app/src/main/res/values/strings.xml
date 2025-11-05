@@ -110,8 +110,8 @@
     <string name="total_0_00">Total: R$ 0,00</string>
     <string name="nome_do_cliente">Nome do cliente</string>
     <string name="mais">+</string>
-    <string name="reimprimir_ultimo_ncomprovante">Reimprimir último\ncomprovante</string>
-    <string name="ver">Ver</string>
+    <string name="ultimo_ncomprovante">último\ncomprovante</string>
+    <string name="ver">Visualizar</string>
     <string name="confirmar">Confirmar</string>
     <string name="enviar">Enviar</string>
     <string name="cancelar_pedido">Cancelar pedido</string>
@@ -158,7 +158,6 @@
     <string name="ligue_92_99244_7705">Ligue ou mande um zap para: (92) 99244-7705</string>
     <string name="checkin">checkin</string>
     <string name="check_out_c_mai">Check-out</string>
-    <string name="balcao">Balcão</string>
     <string name="mesas">Mesas</string>
     <string name="check_in_c_mai">Check-in</string>
     <string name="sim">Sim</string>
@@ -176,7 +175,7 @@
     <string name="observa_es_para_esse_subitem">Observações para esse subitem</string>
     <string name="itens_lancados">Itens lançados:</string>
     <string name="imprimir">Imprimir</string>
-    <string name="pagamento">Pagamento</string>
+    <string name="pagamento">Pagar R$ 00,00</string>
     <string name="subtotal_00_00">Subtotal\nR$ 00,00</string>
     <string name="servico_00_00">Serviço: 00%\nR$ 00,00</string>
     <string name="courvet_00_00">Courvet\nR$ 00,00</string>
@@ -195,4 +194,19 @@
     <string name="itempai">itemPai</string>
     <string name="itemfilho">itemFilho</string>
     <string name="nao_imprime_pelo_core">Impressão não funciona pelo core da aplicação</string>
+    <string name="dinheiro">Dinheiro</string>
+    <string name="sair">Sair</string>
+    <string name="vamos_abrir_um_caixa">Vamos abrir um caixa?</string>
+    <string name="almoco">Almoço</string>
+    <string name="jantar">Jantar</string>
+    <string name="balcao">Balcão</string>
+    <string name="mesa">Mesa</string>
+    <string name="servico">Serviço</string>
+    <string name="cafe">Café</string>
+    <string name="rs_couvert">R$ Couvert</string>
+    <string name="rs_suprimento">R$ Suprimento</string>
+    <string name="abrir_caixa">Abrir caixa</string>
+    <string name="pagamentos_pendentes">VERIFIQUE O CAIXA, EXISTEM COMANDAS PENDENTES</string>
+    <string name="ol_usuario_vamos_abrir_o_caixa">Olá, %1$s! Vamos abrir o caixa?</string>
+
 </resources>

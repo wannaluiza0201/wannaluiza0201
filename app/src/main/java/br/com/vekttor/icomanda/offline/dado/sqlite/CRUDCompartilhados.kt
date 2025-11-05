@@ -197,4 +197,10 @@ class CRUDCompartilhados(context: Context) {
             dbOperacoes.atualizarCabecalhoComanda(comandaId, clienteNome, numPessoas)
         }
     }
+
+    suspend fun buscarLinhaPorId(tabela: String, colunaId: String, id: Int): Map<String, Any?>? {
+        return withContext(Dispatchers.IO) {
+            dbOperacoes.buscarLinhaPorId(tabela, colunaId, id)
+        }
+    }
 }

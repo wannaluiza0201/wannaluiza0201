@@ -1,0 +1,241 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="24dp">
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        app:cardBackgroundColor="@android:color/white"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:id="@+id/tituloAbrirCaixa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:text="@string/vamos_abrir_um_caixa"/>
+            <TextView
+                android:id="@+id/tituloTipoAtendimento"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/radioGrupoAtendimento"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbBalcao"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:text="@string/balcao" />
+
+                <RadioButton
+                    android:id="@+id/rbMesa"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:text="@string/mesa" />
+
+                <RadioButton
+                    android:id="@+id/rbCheckin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+
+                    android:layout_marginHorizontal="8dp"
+                    android:text="@string/check_in_c_mai" />
+            </RadioGroup>
+
+
+            <TextView
+                android:id="@+id/tituloTurno"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/radioGrupoTurno"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbCafe"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:text="@string/cafe"/>
+
+                <RadioButton
+                    android:id="@+id/rbAlmoco"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:text="@string/almoco"/>
+
+                <RadioButton
+                    android:id="@+id/rbJantar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:text="@string/jantar"/>
+            </RadioGroup>
+
+            <GridLayout
+                android:id="@+id/gridValores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:columnCount="2"
+                android:columnOrderPreserved="false"
+                android:useDefaultMargins="true"
+                android:alignmentMode="alignMargins"
+                android:gravity="center_horizontal">
+
+                <!-- Bloco 1: Suprimento -->
+
+                <!-- Bloco 2: Serviço -->
+                <LinearLayout
+                    android:id="@+id/blocoServico"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_margin="8dp"
+                    android:layout_columnSpan="1"
+                    android:layout_gravity="fill_horizontal">
+
+                    <TextView
+                        android:id="@+id/labelServico"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:text="@string/servico"/>
+
+                    <EditText
+                        android:id="@+id/percentualServico"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal"
+                        android:text="10" />
+                </LinearLayout>
+
+                <!-- Bloco 3: Couvert -->
+                <LinearLayout
+                    android:id="@+id/blocoCouvert"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_margin="8dp"
+                    android:layout_columnSpan="1"
+                    android:layout_gravity="fill_horizontal">
+
+                    <TextView
+                        android:id="@+id/labelCouvert"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:text="@string/rs_couvert"/>
+
+                    <EditText
+                        android:id="@+id/valorCouvert"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal" />
+                </LinearLayout>
+
+                <!-- Bloco 4: Quantidade Mesas -->
+                <LinearLayout
+                    android:id="@+id/blocoMesas"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_margin="8dp"
+                    android:layout_columnSpan="1"
+                    android:layout_gravity="fill_horizontal">
+
+                    <TextView
+                        android:id="@+id/labelMesas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:text="@string/mesas"/>
+
+                    <EditText
+                        android:id="@+id/quantidadeMesas"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:text="20" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/blocoSuprimento"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_margin="8dp"
+                    android:layout_columnSpan="1"
+                    android:layout_gravity="fill_horizontal">
+
+                    <TextView
+                        android:id="@+id/labelSuprimento"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:text="@string/rs_suprimento"/>
+
+                    <EditText
+                        android:id="@+id/valorSuprimento"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberDecimal" />
+                </LinearLayout>
+
+            </GridLayout>
+
+            <!-- Botões -->
+            <LinearLayout
+                android:id="@+id/linhaBotoes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <Button
+                    android:id="@+id/btnDeslogar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="#D32F2F"
+                    android:textColor="#FFFFFF"
+                    android:text="@string/cancelar_min"/>
+
+                <Button
+                    android:id="@+id/btnAbrirCaixa"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="#1976D2"
+                    android:textColor="#FFFFFF"
+                    android:text="@string/abrir_caixa"/>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+</ScrollView>

@@ -1,5 +1,5 @@
 package br.com.vekttor.icomanda.offline.utilitario
 
-object GerarImagemParaImprimir {
+object GerenciadorImpressao {
     
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:id="@+id/txtLabelEditavel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textSize="16sp"
+        android:textColor="@android:color/black"/>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@drawable/bordas" >
+
+        <TextView
+            android:id="@+id/txtPrefixEditavel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="R$"
+            android:textSize="16sp"
+            android:textColor="@android:color/black"
+            android:paddingStart="4dp"
+            android:gravity="center_vertical" />
+
+        <EditText
+            android:id="@+id/editValorEditavel"
+            android:layout_width="80dp"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:text="0,00"
+            android:textSize="16sp"
+            android:background="@android:color/transparent"
+            android:paddingEnd="4dp"
+            android:gravity="end"
+            android:imeOptions="actionNext" />
+    </LinearLayout>
+</LinearLayout>

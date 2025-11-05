@@ -3,15 +3,10 @@ package br.com.vekttor.icomanda.offline.dado.dto
 import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 
-data class InitResponse(
-    val success: Boolean,
-    val data: InitData,
-    val errors: JsonElement
-)
-
 data class IniciarRes(
-    val caixa: CaixaData,
-    val configuracao: ConfiguracaoData
+    val caixa: CaixaData?,
+    val configuracao: ConfiguracaoData,
+    val usuario: UsuarioData
 )
 
 data class CaixaData(
@@ -21,6 +16,15 @@ data class CaixaData(
     val tables: Int,
     @SerializedName("tipo_caixa") val tipoCaixa: String,
     @SerializedName("tipo_atendimento") val tipoAtendimento: String,
+    @SerializedName("tipo_turno") val tipoTurno: String,
+    @SerializedName("numero") val numeroCaixa: Int = 0,
+)
+
+data class UsuarioData(
+    val nome: String?,
+    @SerializedName("pode_abrir_caixa") val podeAbrirCaixa: Boolean,
+    @SerializedName("pode_editar_caixa") val podeEditarCaixa: Boolean,
+    @SerializedName("usuario_tipo_atendimento") val usuarioTipoAtendimento: String,
 )
 
 data class ConfiguracaoData(
@@ -36,7 +40,8 @@ data class ConfiguracaoData(
     @SerializedName("modo_atendimento") val modoAtendimento: String = "mesa",
     @SerializedName("impressao_conferencia_por_setor") val impressaoConferenciaPorSetor: String,
     @SerializedName("autoriza_quantidade_mesa") val autorizaQuantidadeMesa: String,
-    @SerializedName("data_hora_atual") val dataHoraAtual: String
+    @SerializedName("data_hora_atual") val dataHoraAtual: String,
+    @SerializedName("caixa_editar_taxa_servico") val caixaEditarTaxaServico: Int
 )
 
 data class InitData(

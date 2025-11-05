@@ -3,5 +3,15 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">icomanda-local</domain>
         <domain includeSubdomains="true">195.35.16.18</domain>
+
+        <domain includeSubdomains="true">192.168.15.1</domain>
+        <domain includeSubdomains="true">192.168.15.2</domain>
+        <domain includeSubdomains="true">192.168.15.3</domain>
+        <domain includeSubdomains="true">192.168.15.10</domain>
+        <domain includeSubdomains="true">192.168.15.100</domain>
+        <domain includeSubdomains="true">192.168.15.150</domain>
+        <domain includeSubdomains="true">192.168.15.254</domain>
+        <domain includeSubdomains="true">192.168.20.249</domain>
+        <domain includeSubdomains="true">192.168.20.230</domain>
     </domain-config>
 </network-security-config>

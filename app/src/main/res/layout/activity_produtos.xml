@@ -47,7 +47,7 @@
         android:text="@string/finalizar"
         android:textColor="@android:color/white"
         android:textAllCaps="true"
-        android:background="@drawable/button_md"
+        android:background="@drawable/button_bg"
         android:visibility="gone"
         android:layout_marginEnd="16dp"
         android:padding="5dp"

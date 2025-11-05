@@ -29,6 +29,12 @@
     <color name="green_700">#FF388E3C</color>
     <color name="gray_500">#FF9E9E9E</color>
     <color name="gray_700">#FF616161</color>
+    <color name="roxo_claro">#8E44AD</color>
+    <color name="roxo">#8A2BE2</color>
+    <color name="azul_escuro">#2C3E50</color>
+
+    <!-- Tons de laranja -->
+    <color name="laranja">#E67E22</color>
 
     <color name="black_overlay">#66000000</color>
 </resources>

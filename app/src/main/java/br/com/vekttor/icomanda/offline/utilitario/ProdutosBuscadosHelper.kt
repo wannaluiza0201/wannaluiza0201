@@ -60,14 +60,18 @@ object ProdutosBuscadosHelper {
         adaptador.definirOuvinteClique { productId ->
             // Busca o produto clicado na lista pelo id
             produtos.find { it.id == productId }?.let { produto ->
+
                 // Lança uma coroutine para operações assíncronas (inserção no banco)
                 lifecycleScope.launch {
+                    // Extrai o número da mesa mesmo que contenha texto ("Mesa 12" → 12)
+                    var numeroMesaSemTexto = ValoresUteis.extrairFloatDaString(numeroMesa.toString())
+
                     // Executa a inserção do produto na base SQLite em uma thread de IO
                     val idComandaSqlite = withContext(Dispatchers.IO) {
                         crudCompartilhados.inserirProdutoSqlite(
                             MesaBalcaoSqlite(
                                 id = 0,
-                                numero = numeroMesa!!.toInt(), // Número da mesa convertido para Int
+                                numero = numeroMesaSemTexto!!.toInt(), // Número da mesa convertido para Int
                                 sequencia = sequencia,
                                 null
                             ),

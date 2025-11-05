@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Offline" parent="Theme.AppCompat.Light.NoActionBar" />
+    <style name="Theme.Offline" parent="Theme.MaterialComponents.Light.NoActionBar" />
 
     <style name="Theme.Offline.Fullscreen" parent="Theme.Offline">
         <item name="android:actionBarStyle">@style/Widget.Theme.Offline.ActionBar.Fullscreen</item>
         <item name="android:windowActionBarOverlay">true</item>
         <item name="android:windowBackground">@null</item>
+    </style>
+
+    <style name="CustomDialogStyle" parent="Theme.MaterialComponents.DayNight.Dialog">
+        <item name="android:backgroundDimAmount">0.5</item>
+        <item name="android:windowMinWidthMajor">90%</item>
+        <item name="android:windowMinWidthMinor">90%</item>
     </style>
 
     <style name="ThemeOverlay.Offline.FullscreenContainer" parent="">

@@ -9,11 +9,15 @@ import br.com.vekttor.icomanda.offline.R
 import br.com.vekttor.icomanda.offline.activity.LoginActivity
 import br.com.vekttor.icomanda.offline.activity.VerComandaActivity
 import br.com.vekttor.icomanda.offline.dado.dto.AtualizarPrePagamentoReq
+import br.com.vekttor.icomanda.offline.dado.dto.CaixaPostRequest
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaPostProcessarPagamento
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaResposta
 import br.com.vekttor.icomanda.offline.dado.dto.DataHoraResposta
+import br.com.vekttor.icomanda.offline.dado.dto.FechamentoCaixaPostRequest
+import br.com.vekttor.icomanda.offline.dado.dto.FechamentoCaixaResponse
 import br.com.vekttor.icomanda.offline.dado.dto.FormasPagamento
 import br.com.vekttor.icomanda.offline.dado.dto.Grupos
+import br.com.vekttor.icomanda.offline.dado.dto.InfosFechamentoRes
 import br.com.vekttor.icomanda.offline.dado.dto.IniciarRes
 import br.com.vekttor.icomanda.offline.dado.dto.ItemResposta
 import br.com.vekttor.icomanda.offline.dado.dto.OpcionaisRes
@@ -22,6 +26,7 @@ import br.com.vekttor.icomanda.offline.dado.dto.PrePagamentoResposta
 import br.com.vekttor.icomanda.offline.dado.dto.Produtos
 import br.com.vekttor.icomanda.offline.dado.dto.ProdutosPorGrupoIdRes
 import br.com.vekttor.icomanda.offline.dado.dto.UsuarioSetor
+import br.com.vekttor.icomanda.offline.utilitario.Caixa
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
 import br.com.vekttor.icomanda.offline.utilitario.RequisitarTokenAutenticacao
 import com.google.gson.Gson
@@ -363,6 +368,73 @@ object BuscarFormatarDadosApi {
             try {
                 val servico = criarServicoRetrofit(context)
                 val resposta: Response<ResponseBody> = servico.baixarImagemProtegida(url)
+
+                if (resposta.isSuccessful) {
+                    resposta.body()?.byteStream()?.use { inputStream ->
+                        BitmapFactory.decodeStream(inputStream)
+                    }
+                } else {
+                    null
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+        }
+    }
+
+    suspend fun abrirOuAtualizarCaixa(
+        context: Context,
+        dadosCaixa: CaixaPostRequest,
+        modoEdicao: Boolean
+    ): RespostaApi<JsonObject?> {
+        return if (modoEdicao) {
+            val caixaId = Caixa.buscarCaixaAtualId(context)
+            tratarResposta(
+                context,
+                { criarServicoRetrofit(context).atualizarCaixa(caixaId, dadosCaixa) },
+                JsonObject::class.java
+            )
+        } else {
+            tratarResposta(
+                context,
+                { criarServicoRetrofit(context).abrirCaixa(dadosCaixa) },
+                JsonObject::class.java
+            )
+        }
+    }
+
+    suspend fun buscarValoresFechamentoCaixa(
+        context: Context,
+        caixaId: Int
+    ): RespostaApi<InfosFechamentoRes?> {
+        return tratarResposta(
+            context,
+            { criarServicoRetrofit(context).buscarInfosFechamentoCaixa(caixaId) },
+            InfosFechamentoRes::class.java
+        )
+    }
+
+    suspend fun fecharCaixa(
+        context: Context,
+        caixaId: Int,
+        request: FechamentoCaixaPostRequest
+    ): RespostaApi<FechamentoCaixaResponse?> {
+        return tratarResposta(
+            context,
+            { criarServicoRetrofit(context).fecharCaixa(caixaId, request) },
+            FechamentoCaixaResponse::class.java
+        )
+    }
+
+    suspend fun buscarImagemConferencia(
+        context: Context,
+        comandaId: Int
+    ): Bitmap? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val servico = criarServicoRetrofit(context)
+                val resposta: Response<ResponseBody> = servico.buscarImagemConferencia(comandaId)
 
                 if (resposta.isSuccessful) {
                     resposta.body()?.byteStream()?.use { inputStream ->

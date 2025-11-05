@@ -1,10 +1,16 @@
 package br.com.vekttor.icomanda.offline.dado.api
 
 import br.com.vekttor.icomanda.offline.dado.dto.AtualizarPrePagamentoReq
+import br.com.vekttor.icomanda.offline.dado.dto.CaixaPostRequest
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaPostProcessarPagamento
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaPostPut
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaRepostaMensagem
+import br.com.vekttor.icomanda.offline.dado.dto.FechamentoCaixaPostRequest
 import br.com.vekttor.icomanda.offline.dado.dto.Login
+import br.com.vekttor.icomanda.offline.dado.dto.TaxaDescontoRequest
+import br.com.vekttor.icomanda.offline.dado.dto.TransferirComandaRequest
+import br.com.vekttor.icomanda.offline.dado.dto.TransferirComandaResponse
+import br.com.vekttor.icomanda.offline.dado.dto.ValorResponse
 import com.google.gson.JsonObject
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -31,7 +37,8 @@ interface ServicoApiIcomanda {
 
     @GET("maquineta/status")
     suspend fun status(
-        @Query("data_hora_alteracao") dataHoraAlteracao: String?
+        @Query("data_hora_alteracao") dataHoraAlteracao: String?,
+        @Query("precisa") precisa: Int? = 0
     ): Response<JsonObject>
 
     @GET("maquineta/comanda/{comandaId}")
@@ -154,4 +161,54 @@ interface ServicoApiIcomanda {
     suspend fun baixarImagemProtegida(
         @retrofit2.http.Url url: String
     ): Response<ResponseBody>
+
+    @PUT("comanda/{comandaId}/atualizar-taxa")
+    suspend fun atualizarTaxaOuDesconto(
+        @Path("comandaId") comandaId: Int,
+        @Body body: TaxaDescontoRequest
+    ): Response<ValorResponse>
+
+    @POST("maquineta/comanda/transferencia-mesa")
+    suspend fun transferirComanda(
+        @Body body: TransferirComandaRequest
+    ): Response<TransferirComandaResponse>
+
+    @DELETE("api/comanda/cancelar-comanda/{comandaId}")
+    suspend fun deletarComanda(
+        @Path("comandaId") comandaId: Int
+    ): Response<Void>
+
+    @POST("caixa")
+    suspend fun abrirCaixa(
+        @Body caixa: CaixaPostRequest
+    ): Response<JsonObject>
+
+    @PUT("caixa/{caixaId}")
+    suspend fun atualizarCaixa(
+        @Path("caixaId") caixaId: Int,
+        @Body caixa: CaixaPostRequest
+    ): Response<JsonObject>
+
+    @GET("caixa/{id}/infos-fechamento")
+    suspend fun buscarInfosFechamentoCaixa(@Path("id") caixaId: Int): Response<JsonObject>
+
+    @PUT("caixa/{caixaId}/fechar")
+    suspend fun fecharCaixa(
+        @Path("caixaId") caixaId: Int,
+        @Body request: FechamentoCaixaPostRequest
+    ): Response<JsonObject>
+
+    @GET("maquineta/nota-fiscal/{id}")
+    suspend fun buscarNotaFiscalSemCpf(
+        @Path("id") comandaNumero: Int
+    ): Response<ResponseBody>
+
+    @GET("maquineta/nota-fiscal/{id}/{cpf}")
+    suspend fun buscarNotaFiscal(
+        @Path("id") comandaNumero: Int,
+        @Path("cpf") cpf: String
+    ): Response<ResponseBody>
+
+    @GET("maquineta/comanda/{comandaId}/gerar-imagem-conferencia")
+    suspend fun buscarImagemConferencia(@Path("comandaId") comandaId: Int): Response<ResponseBody>
 }

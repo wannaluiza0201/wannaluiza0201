@@ -477,24 +477,6 @@ class DBOperacoes(context: Context) {
                 val values = ContentValues().apply {
                     put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_ID, 1)  // ID fixo 1
                     // Mapeia todos os campos de configuração do sistema
-                    put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_CAIXA_ID, iniciarDados.caixa.id)
-                    put(
-                        DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_COBRAR_TAXA,
-                        iniciarDados.caixa.cobrarTax
-                    )
-                    put(
-                        DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_COUVERT,
-                        iniciarDados.caixa.couvert
-                    )
-                    put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_MESAS, iniciarDados.caixa.tables)
-                    put(
-                        DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_TIPO_CAIXA,
-                        iniciarDados.caixa.tipoCaixa
-                    )
-                    put(
-                        DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_TIPO_ATENDIMENTO,
-                        iniciarDados.caixa.tipoAtendimento
-                    )
                     put(
                         DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_BALCAO_TAXA,
                         iniciarDados.configuracao.taxaBalcao
@@ -549,7 +531,70 @@ class DBOperacoes(context: Context) {
                     )
                 }
 
-                db.insert(DBConstantes.TABELA_PREFERENCIAS_SISTEMA, null, values)
+                db.insertWithOnConflict(DBConstantes.TABELA_PREFERENCIAS_SISTEMA, null, values, SQLiteDatabase.CONFLICT_REPLACE)
+
+                val valuesCaixa = ContentValues().apply {
+                    put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_ID, 1)
+                    if (iniciarDados.caixa != null) {
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_CAIXA_ID,
+                            iniciarDados.caixa.id
+                        )
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_COBRAR_TAXA,
+                            iniciarDados.caixa.cobrarTax
+                        )
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_COUVERT,
+                            iniciarDados.caixa.couvert
+                        )
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_MESAS,
+                            iniciarDados.caixa.tables
+                        )
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_TIPO_CAIXA,
+                            iniciarDados.caixa.tipoCaixa
+                        )
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_TIPO_ATENDIMENTO,
+                            iniciarDados.caixa.tipoAtendimento
+                        )
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_TIPO_TURNO,
+                            iniciarDados.caixa.tipoTurno
+                        )
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_NUMERO,
+                            iniciarDados.caixa.numeroCaixa
+                        )
+                    } else {
+                        put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_CAIXA_ID, 0)
+                        put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_COBRAR_TAXA, 0)
+                        put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_COUVERT, 0)
+                        put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_MESAS, 0)
+                        put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_TIPO_CAIXA, "")
+                        put(
+                            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_TIPO_ATENDIMENTO,
+                            iniciarDados.usuario.usuarioTipoAtendimento
+                        )
+                        put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_TIPO_TURNO, "")
+                        put(DBConstantes.COLUNA_PREFERENCIAS_CAIXA_NUMERO, "")
+                    }
+                }
+                db.insertWithOnConflict(DBConstantes.TABELA_PREFERENCIAS_CAIXA, null, valuesCaixa,
+                    SQLiteDatabase.CONFLICT_REPLACE)
+
+                val valuesUsuario = ContentValues().apply {
+                    put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_USUARIO_ID, 1)
+                    put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_USUARIO_NOME, iniciarDados.usuario.nome)
+                    put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_USUARIO_PODE_ABRIR_CAIXA, iniciarDados.usuario.podeAbrirCaixa)
+                    put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_USUARIO_PODE_EDITAR_CAIXA, iniciarDados.usuario.podeEditarCaixa)
+                    put(DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_USUARIO_TIPO_ATENDIMENTO, iniciarDados.usuario.usuarioTipoAtendimento)
+                }
+
+                db.insertWithOnConflict(DBConstantes.TABELA_PREFERENCIAS_SISTEMA_USUARIO, null, valuesUsuario,
+                    SQLiteDatabase.CONFLICT_REPLACE)
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -561,25 +606,20 @@ class DBOperacoes(context: Context) {
     }
 
     // Função suspensa para inserir um pré-pagamento no banco de dados
-    suspend fun inserirPrePagamentoSqlite(prePagamentoId: Int, comandaNumero: Int) {
+    suspend fun inserirPrePagamentoSqlite(prePagamentoId: Int, comandaNumero: Int, adiantamento: Int) {
         withContext(Dispatchers.IO) {  // Executa em thread de I/O
             var db: SQLiteDatabase? = null
             try {
                 db = dbHelper.writableDatabase  // Abre conexão com banco em modo escrita
 
                 val values = ContentValues().apply {  // Cria mapa de valores para inserção
-                    put(DBConstantes.COLUNA_PRE_PAGAMENTO_ID_API, prePagamentoId)  // ID da API
-                    put(
-                        DBConstantes.COLUNA_PRE_PAGAMENTO_COMANDA_ID,
-                        comandaNumero
-                    )  // Número da comanda
+                    put(DBConstantes.COLUNA_PRE_PAGAMENTO_ID, 1)
+                    put(DBConstantes.COLUNA_PRE_PAGAMENTO_ID_API, prePagamentoId)
+                    put(DBConstantes.COLUNA_PRE_PAGAMENTO_COMANDA_ID, comandaNumero)
+                    put(DBConstantes.COLUNA_PRE_PAGAMENTO_ADIANTAMENTO, adiantamento)
                 }
 
-                db.insert(
-                    DBConstantes.TABELA_PRE_PAGAMENTO,
-                    null,
-                    values
-                )  // Insere na tabela de pré-pagamentos
+                db.insert(DBConstantes.TABELA_PRE_PAGAMENTO, null, values)  // Insere na tabela de pré-pagamentos
             } catch (e: Exception) {
                 e.printStackTrace()  // Loga erro se ocorrer
             } finally {
@@ -1334,59 +1374,35 @@ class DBOperacoes(context: Context) {
         withContext(Dispatchers.IO) {
             val data = mutableListOf<AdicionalSqlite>()
 
-            dbMutex.withLock {  // Bloqueio para acesso thread-safe
+            dbMutex.withLock {
                 var db: SQLiteDatabase? = null
                 try {
                     db = dbHelper.readableDatabase
 
-                    // Query com USE para fechamento automático do cursor
                     db.rawQuery(
-                        "SELECT * FROM ${DBConstantes.TABELA_ADICIONAL} " +
-                                "WHERE ${DBConstantes.COLUNA_ID_PRODUTO} = ?",
+                        "SELECT * FROM ${DBConstantes.TABELA_ADICIONAL} WHERE ${DBConstantes.COLUNA_ID_PRODUTO} = ?",
                         arrayOf(idProduto.toString())
                     ).use { cursor ->
                         if (cursor.moveToFirst()) {
                             do {
-                                // Mapeia todos os campos do adicional
+                                val id = cursor.getInt(cursor.getColumnIndexOrThrow(DBConstantes.COLUNA_ADICIONAL_ID))
+                                val grupoCodigo = cursor.getInt(cursor.getColumnIndexOrThrow(DBConstantes.COLUNA_ADICIONAL_GRUPO_CODIGO))
+                                val codigo = cursor.getInt(cursor.getColumnIndexOrThrow(DBConstantes.COLUNA_ADICIONAL_CODIGO))
+                                val nome = cursor.getString(cursor.getColumnIndexOrThrow(DBConstantes.COLUNA_ADICIONAL_NOME))
+                                val qtd = cursor.getDouble(cursor.getColumnIndexOrThrow(DBConstantes.COLUNA_ADICIONAL_QTD))
+                                val preco = cursor.getFloat(cursor.getColumnIndexOrThrow(DBConstantes.COLUNA_ADICIONAL_PRECO))
+                                val observacao = cursor.getString(cursor.getColumnIndexOrThrow(DBConstantes.COLUNA_ADICIONAL_OBSERVACAO))
+
                                 data.add(
                                     AdicionalSqlite(
-                                        id = cursor.getInt(
-                                            cursor.getColumnIndexOrThrow(
-                                                DBConstantes
-                                                    .COLUNA_ADICIONAL_ID
-                                            )
-                                        ),
-                                        idProduto = idProduto,
-                                        grupoCodigo = cursor.getInt(
-                                            cursor.getColumnIndexOrThrow(
-                                                DBConstantes.COLUNA_ADICIONAL_GRUPO_CODIGO
-                                            )
-                                        ),
-                                        codigo = cursor.getInt(
-                                            cursor.getColumnIndexOrThrow(
-                                                DBConstantes.COLUNA_ADICIONAL_CODIGO
-                                            )
-                                        ),
-                                        nome = cursor.getString(
-                                            cursor.getColumnIndexOrThrow(
-                                                DBConstantes.COLUNA_ADICIONAL_NOME
-                                            )
-                                        ),
-                                        qtd = cursor.getDouble(
-                                            cursor.getColumnIndexOrThrow(
-                                                DBConstantes.COLUNA_ADICIONAL_QTD
-                                            )
-                                        ),
-                                        preco = cursor.getFloat(
-                                            cursor.getColumnIndexOrThrow(
-                                                DBConstantes.COLUNA_ADICIONAL_PRECO
-                                            )
-                                        ),
-                                        observacao = cursor.getString(
-                                            cursor.getColumnIndexOrThrow(
-                                                DBConstantes.COLUNA_ADICIONAL_OBSERVACAO
-                                            )
-                                        )
+                                        id,
+                                        idProduto,
+                                        grupoCodigo,
+                                        codigo,
+                                        nome,
+                                        qtd,
+                                        preco,
+                                        observacao
                                     )
                                 )
                             } while (cursor.moveToNext())
@@ -1401,8 +1417,9 @@ class DBOperacoes(context: Context) {
                 }
             }
 
-            data.toList()  // Retorna lista imutável
+            data.toList()
         }
+
 
     // Função suspensa para atualizar sabores de pizza (distribui valores proporcionalmente)
     suspend fun atualizaSaboresPizza(pizzaId: Int, quantidadeSabores: Int) {
@@ -1506,5 +1523,33 @@ class DBOperacoes(context: Context) {
     // Função auxiliar para verificar se o banco pode ser fechado
     fun podeFecharBanco(): Boolean {
         return dbHelper.writableDatabase.isOpen
+    }
+
+    fun buscarLinhaPorId(tabela: String, colunaId: String, id: Int): Map<String, Any?>? {
+        val db = dbHelper.readableDatabase
+        val cursor = db.query(
+            tabela,
+            null,
+            "$colunaId = ?",
+            arrayOf(id.toString()),
+            null,
+            null,
+            null
+        )
+
+        return cursor.use {
+            if (it.moveToFirst()) {
+                val map = mutableMapOf<String, Any?>()
+                for (i in 0 until it.columnCount) {
+                    map[it.getColumnName(i)] = when (it.getType(i)) {
+                        android.database.Cursor.FIELD_TYPE_INTEGER -> it.getInt(i)
+                        android.database.Cursor.FIELD_TYPE_FLOAT -> it.getFloat(i)
+                        android.database.Cursor.FIELD_TYPE_STRING -> it.getString(i)
+                        else -> null
+                    }
+                }
+                map
+            } else null
+        }
     }
 }
