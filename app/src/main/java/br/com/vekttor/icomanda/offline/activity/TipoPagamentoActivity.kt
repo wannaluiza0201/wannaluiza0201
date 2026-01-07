@@ -14,20 +14,25 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import br.com.vekttor.icomanda.offline.R
-import br.com.vekttor.icomanda.offline.adiquirente.servico.pagamento.PagamentoActivity
-import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
+import br.com.vekttor.icomanda.offline.dado.dto.AtualizarPrePagamentoReq
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaPostProcessarPagamento
 import br.com.vekttor.icomanda.offline.dado.dto.FormaPagamento
+import br.com.vekttor.icomanda.offline.adiquirente.dado.FormaPgAdiquirente
+import br.com.vekttor.icomanda.offline.adiquirente.servico.impressao.SolicitarImpressao
 import br.com.vekttor.icomanda.offline.dado.sqlite.CRUDCompartilhados
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBConstantes
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBOperacoes
+import br.com.vekttor.icomanda.offline.adiquirente.servico.pagamento.PagamentoActivity
+import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.toString
+import kotlinx.coroutines.withContext
 
 class TipoPagamentoActivity : AppCompatActivity() {
-    // Variáveis de banco de dados e UI
     private lateinit var dbOperacoes: DBOperacoes
     private lateinit var crudCompartilhados: CRUDCompartilhados
     private lateinit var editValorPagamento: EditText
@@ -39,13 +44,14 @@ class TipoPagamentoActivity : AppCompatActivity() {
     private lateinit var btnCancelarPag: Button
     private lateinit var txtAguardandoOpcPagAct: TextView
     private lateinit var progressBarOpcPagaAct: ProgressBar
+    private lateinit var btnDinheiro: Button
 
-    // Variáveis de controle
+
     private var codigosFormaPagamento: List<FormaPagamento>? = null
     private var tipoAtendimento: String? = null
     private var valorPagamento: Float = 0f
-    private var valorPagamentoGetNet: String? = null
-    private var comandaCodigo: Int = 0
+    private var valorPagamentoPagBank: String? = null
+    private var comandaNumero: Int = 0
     private var comandaTipo: String = "mesa"
     private var adiantamento: Boolean = false
     private var codigoPagamentoCredito: String? = null
@@ -53,20 +59,16 @@ class TipoPagamentoActivity : AppCompatActivity() {
     private var codigoPagamentoPix: String? = null
     private var codigoPagamentoVoucher: String? = null
     private var callerId: String? = null
+    private var isProcessing = false
 
-    // Função principal da Activity
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_tipo_pagamento)
-
-        inicializarViews() // Referencia os elementos de layout
-        configurarValoresIniciais() // Prepara variáveis e dados
-        configurarBotoesPagamento() // Define ações dos botões
+        inicializarViews()
+        configurarValoresIniciais()
+        configurarBotoesPagamento()
     }
 
-    /**
-     * Referencia todos os elementos da interface gráfica (XML)
-     */
     private fun inicializarViews() {
         editValorPagamento = findViewById(R.id.editValorPagamento)
         txtValorMaximo = findViewById(R.id.txtValorMaximo)
@@ -77,32 +79,25 @@ class TipoPagamentoActivity : AppCompatActivity() {
         btnCancelarPag = findViewById(R.id.btnCancelarPag)
         txtAguardandoOpcPagAct = findViewById(R.id.txtAguardandoOpcPagAct)
         progressBarOpcPagaAct = findViewById(R.id.progressBarOpcPagaAct)
+        btnDinheiro = findViewById(R.id.btnDinheiro)
+
     }
 
-    /**
-     * Configura valores iniciais com base no que foi passado por Intent
-     * e também busca dados do banco SQLite
-     */
     private fun configurarValoresIniciais() {
         crudCompartilhados = CRUDCompartilhados(this)
         dbOperacoes = DBOperacoes(this)
-
-        // Recupera dados da Intent
-        comandaCodigo = intent.getIntExtra("comandaCodigo", 0)
+        comandaNumero = intent.getIntExtra("comandaNumero", 0)
         comandaTipo = intent.getStringExtra("comandaTipo")!!
         adiantamento = intent.getBooleanExtra("adiantamento", false)
         val valorMaximo = intent.getFloatExtra("valorMaximo", 0f)
 
-        // Exibe o valor máximo permitido
         txtValorMaximo.text = "Valor Máximo R$: ${"%.2f".format(valorMaximo)}"
 
-        // Se não for adiantamento, valor é fixo e não editável
         if (!adiantamento) {
-            editValorPagamento.setText(valorMaximo.toString())
+            editValorPagamento.setText("%.2f".format(valorMaximo).replace('.', ','))
             editValorPagamento.isEnabled = false
             valorPagamento = valorMaximo
         } else {
-            // Mostra teclado e escuta alterações no campo de valor
             val inputMethodManager =
                 getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             editValorPagamento.postDelayed({
@@ -111,62 +106,81 @@ class TipoPagamentoActivity : AppCompatActivity() {
                     editValorPagamento, InputMethodManager.SHOW_IMPLICIT
                 )
             }, 200)
-
-            // Listener para validar e ajustar valor digitado
             editValorPagamento.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?,start: Int,count: Int,after: Int) {}
+                private var current = ""
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+                    current = s.toString()
+                }
+
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+
                 override fun afterTextChanged(s: Editable?) {
-                    var valorDigitado = s.toString().replace(",", ".")
+                    if (s.toString() != current) {
+                        editValorPagamento.removeTextChangedListener(this)
 
-                    if (valorDigitado.isEmpty()) {
-                        valorPagamento = 0f
-                        valorPagamentoGetNet = "0"
-                        return
-                    }
+                        var cleanString = s.toString().replace("[R$,.]".toRegex(), "")
 
-                    val regex = """^(\d+)(\.\d{0,2})?""".toRegex()
-                    val matchResult = regex.find(valorDigitado)
+                        if (cleanString.isEmpty()) {
 
-                    if (matchResult != null) {
-                        valorDigitado = matchResult.value
-                    }
+                            valorPagamento = 0f
+                            valorPagamentoPagBank = "0"
+                            editValorPagamento.setText("")
+                            editValorPagamento.addTextChangedListener(this)
+                            return
+                        }
 
-                    val valorFloat = valorDigitado.toFloatOrNull() ?: 0f
+                        val parsed = cleanString.toFloat() / 100
 
-                    // Impede valor maior que o permitido
-                    if (valorFloat > valorMaximo) {
-                        editValorPagamento.setText("%.2f".format(valorMaximo))
-                        editValorPagamento.setSelection(editValorPagamento.text.length)
-                    } else {
-                        valorPagamento = valorFloat
-                        val valorFormatado = "%.2f".format(valorPagamento)
-                        valorPagamentoGetNet = valorFormatado.replace(",", "").replace(".", "")
+                        val formatted = "%.2f".format(parsed).replace('.', ',')
+
+                        current = formatted
+                        editValorPagamento.setText(formatted)
+                        editValorPagamento.setSelection(formatted.length)
+
+                        if (parsed > valorMaximo) {
+                            val maxFormatted = "%.2f".format(valorMaximo).replace('.', ',')
+                            editValorPagamento.setText(maxFormatted)
+                            editValorPagamento.setSelection(maxFormatted.length)
+                            valorPagamento = valorMaximo
+                        } else {
+                            valorPagamento = parsed
+                        }
+
+                        valorPagamentoPagBank = (valorPagamento * 100).toInt().toString()
+
+
+                        editValorPagamento.addTextChangedListener(this)
                     }
                 }
             })
         }
 
-        // Busca tipo de atendimento e formas de pagamento disponíveis
         lifecycleScope.launch {
+            val podeVerDinheiro = crudCompartilhados.buscarInteiroTabela(
+                DBConstantes.TABELA_PREFERENCIAS_SISTEMA_USUARIO,
+                DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_USUARIO_PODE_EDITAR_CAIXA
+            )
+
+            btnDinheiro.visibility = if (podeVerDinheiro == 1) View.VISIBLE else View.GONE
+
             tipoAtendimento = buscarTipoAtendimento()
             codigosFormaPagamento = dbOperacoes.buscarFormasPagamento()
 
-            if (codigosFormaPagamento.isNullOrEmpty()) {
-                TextToasts.long(this@TipoPagamentoActivity, R.string.forma_pag_n_encontrada)
-            } else {
-                // Ativa botões conforme formas disponíveis
-                configurarBotao("11", btnCredito) { codigoPagamentoCredito = it }
-                configurarBotao("02", btnDebito) { codigoPagamentoDebito = it }
-                configurarBotao("01", btnPix) { codigoPagamentoPix = it }
-                configurarBotao("03", btnVoucher) { codigoPagamentoVoucher = it }
+            if (codigosFormaPagamento.isNullOrEmpty()) TextToasts
+                .long(this@TipoPagamentoActivity, R.string.forma_pag_n_encontrada)
+            else {
+                configurarBotao(FormaPgAdiquirente.credito, btnCredito) {
+                    codigoPagamentoCredito = it
+                }
+                configurarBotao(FormaPgAdiquirente.debito, btnDebito) { codigoPagamentoDebito = it }
+                configurarBotao(FormaPgAdiquirente.pix, btnPix) { codigoPagamentoPix = it }
+                configurarBotao(FormaPgAdiquirente.voucher, btnVoucher) {
+                    codigoPagamentoVoucher = it
+                }
             }
         }
     }
 
-    /**
-     * Ativa ou desativa botão conforme a forma de pagamento estiver disponível
-     */
     private fun configurarBotao(codigo: String, botao: Button, onSuccess: (String) -> Unit) {
         val formaPagamento = obterFormaPagamentoPorCodigo(codigo)
         if (formaPagamento != null) {
@@ -175,90 +189,187 @@ class TipoPagamentoActivity : AppCompatActivity() {
             botao.alpha = 1.0f
         } else {
             botao.isEnabled = false
-            botao.alpha = 0.5f
+            botao.alpha = 0.2f
         }
     }
 
-    /**
-     * Define os listeners dos botões de pagamento (Crédito, Débito, Pix, Voucher)
-     */
     private fun configurarBotoesPagamento() {
-        val listenerPagamento = { tipoPagamento: String, codigoPagamento: String? ->
-            if (valorPagamento > 0) {
-                visualizarEsconderBotoesProgresso(true)
-                lifecycleScope.launch {
-                    // Gera identificador único para o pagamento
+        val listenerPagamento = pagamento@{ tipoPagamento: String, codigoPagamento: String? ->
+            if (isProcessing) return@pagamento
+            if (valorPagamento <= 0f) {
+                TextToasts.short(this@TipoPagamentoActivity, R.string.valor_zerado)
+                return@pagamento
+            }
+
+            isProcessing = true
+            visualizarEsconderBotoesProgresso(true)
+
+            lifecycleScope.launch {
+                try {
                     val uuid = java.util.UUID.randomUUID().toString()
-                    callerId = "$comandaCodigo@$uuid"
+                    callerId = "$comandaNumero@$uuid"
 
-                    // Envia pagamento para API
-                    val registrarPagamentoResposta = BuscarFormatarDadosApi.criarPrePagamento(
-                        this@TipoPagamentoActivity, comandaCodigo,
-                        ComandaPostProcessarPagamento(
-                            vlr = valorPagamento,
-                            formaId = codigoPagamento!!.toInt(),
-                            tBand = "Aguardar Adiquirente",
-                            clienteFornecedorId = "0",
-                            desconto = "0",
-                            pagoTroco = "0",
-                            callerId = callerId!!
-                        )
-                    )
-
-                    registrarPagamentoResposta.dados?.let { dados ->
-                        // Salva localmente o ID do pré-pagamento
-                        DBOperacoes(this@TipoPagamentoActivity).inserirPrePagamentoSqlite(
-                            dados.prePagamentoId, comandaCodigo
+                    if (tipoPagamento == "cash") {
+                        val registrarPagamentoResposta = BuscarFormatarDadosApi.criarPrePagamento(
+                            this@TipoPagamentoActivity, comandaNumero,
+                            ComandaPostProcessarPagamento(
+                                vlr = valorPagamento,
+                                formaId = 651,
+                                tBand = "DINHEIRO",
+                                clienteFornecedorId = "0",
+                                desconto = "0",
+                                pagoTroco = "0",
+                                callerId = callerId!!
+                            )
                         )
 
-                        //Navega para a tela de pagamento da GetNet
-                        val intentGetNet = Intent(
-                            this@TipoPagamentoActivity, PagamentoActivity::class.java
-                        )
-                        intentGetNet.putExtra("prePagamentoId", dados.prePagamentoId)
-                        intentGetNet.putExtra("comandaCodigo", comandaCodigo)
-                        intentGetNet.putExtra("comandaTipo", comandaTipo)
-                        intentGetNet.putExtra("valorPagamento", valorPagamento)
-                        intentGetNet.putExtra("valorPagamentoGetNet", valorPagamentoGetNet)
-                        intentGetNet.putExtra("adiantamento", adiantamento)
-                        intentGetNet.putExtra("tipoAtendimento", tipoAtendimento)
-                        intentGetNet.putExtra("tipoPagamento", tipoPagamento)
-                        intentGetNet.putExtra("callerId", callerId)
-                        startActivity(intentGetNet)
+                        registrarPagamentoResposta.dados?.let { dados ->
+                            dbOperacoes.deletarTodosDadosTabelas(listOf(DBConstantes.TABELA_PRE_PAGAMENTO))
+                            DBOperacoes(this@TipoPagamentoActivity).inserirPrePagamentoSqlite(
+                                dados.prePagamentoId, comandaNumero, if (adiantamento) 1 else 0
+                            )
 
-                        delay(2000)
+                            val respostaAtualizacao = try {
+                                val resposta =  BuscarFormatarDadosApi.atualizarPrePagamento(
+                                    this@TipoPagamentoActivity,
+                                    dados.prePagamentoId,
+                                    "0",
+                                    AtualizarPrePagamentoReq(
+                                        "DINHEIRO",
+                                        "1",
+                                        "PAGAMENTO EM DINHEIRO"
+                                    )
+                                )
+
+
+
+                                val urls = extrairUrlsDeImpressao(resposta.dados) ?: emptyList()
+
+                                if (urls.isNotEmpty()) {
+                                    withContext(Dispatchers.IO) {
+                                        baixarEImprimirUrlsDeProducao(urls)
+                                    }
+                                } else {
+
+                                }
+
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                                null
+                            }
+
+                            if (respostaAtualizacao != null) {
+                                val duracao=2500L
+
+                                lifecycleScope.launch {
+                                    delay(duracao)
+                                    startActivity(Intent(this@TipoPagamentoActivity, HomeActivity::class.java))
+                                    finish()
+                                }
+
+                            } else {
+                                TextToasts.long(
+                                    this@TipoPagamentoActivity,
+                                    R.string.erro_ao_enviar_pag_api
+                                )
+                            }
+                        }
+                    } else {
+                        // 🔸 Cartão/Pix/Voucher: fluxo anterior com PRÉ-PAGAMENTO
+                        val registrarPagamentoResposta = BuscarFormatarDadosApi.criarPrePagamento(
+                            this@TipoPagamentoActivity, comandaNumero,
+                            ComandaPostProcessarPagamento(
+                                vlr = valorPagamento,
+                                formaId = codigoPagamento!!.toInt(),
+                                tBand = "Aguardar Adiquirente",
+                                clienteFornecedorId = "0",
+                                desconto = "0",
+                                pagoTroco = "0",
+                                callerId = callerId!!
+                            )
+                        )
+
+                        registrarPagamentoResposta.dados?.let { dados ->
+                            DBOperacoes(this@TipoPagamentoActivity).inserirPrePagamentoSqlite(
+                                dados.prePagamentoId, comandaNumero, if (adiantamento) 1 else 0
+                            )
+                            val valorStr = valorPagamento.toString()
+                            val partes =
+                                valorStr.split("\\.".toRegex()).dropLastWhile { it.isEmpty() }
+                                    .toTypedArray()
+                            val parteInteira = partes[0]
+                            val parteDecimal = if (partes.size > 1) partes[1] else ""
+
+                            val valorPagamentoStone = when (parteDecimal.length) {
+                                1 -> parteInteira + parteDecimal + "0"
+                                2 -> parteInteira + parteDecimal
+                                else -> parteInteira + "00"
+                            }
+                            val intentStone = Intent(
+                                this@TipoPagamentoActivity, PagamentoActivity::class.java
+                            )
+
+                            intentStone.putExtra("prePagamentoId", dados.prePagamentoId.toString())
+                            intentStone.putExtra("comandaNumero", comandaNumero.toString())
+                            intentStone.putExtra("comandaTipo", comandaTipo)
+                            intentStone.putExtra("valorPagamento", valorPagamentoStone)
+                            intentStone.putExtra("valorPagamentoPagBank", valorPagamentoPagBank)
+                            intentStone.putExtra("adiantamento", adiantamento)
+                            intentStone.putExtra("tipoAtendimento", tipoAtendimento)
+                            intentStone.putExtra("tipoPagamento", tipoPagamento)
+                            intentStone.putExtra("callerId", callerId)
+                            startActivity(intentStone)
+                            finish()
+                        } ?: run {
+                            TextToasts.long(
+                                this@TipoPagamentoActivity,
+                                R.string.erro_ao_enviar_pag_api
+                            )
+                        }
+                    }
+
+                } finally {
+                    // reativa UI somente se ainda na tela
+                    if (!isFinishing) {
                         visualizarEsconderBotoesProgresso(false)
-                    } ?: run {
-                        TextToasts.long(
-                            this@TipoPagamentoActivity, R.string.erro_ao_enviar_pag_api
-                        )
+                        isProcessing = false
                     }
                 }
-            } else {
-                TextToasts.short(this@TipoPagamentoActivity, R.string.valor_zerado)
             }
         }
 
-        // Atribui o listener para cada botão
         btnCredito.setOnClickListener { listenerPagamento("credit", codigoPagamentoCredito) }
         btnDebito.setOnClickListener { listenerPagamento("debit", codigoPagamentoDebito) }
         btnPix.setOnClickListener { listenerPagamento("pix", codigoPagamentoPix) }
         btnVoucher.setOnClickListener { listenerPagamento("voucher", codigoPagamentoVoucher) }
+        btnDinheiro.setOnClickListener {
+            listenerPagamento(
+                "cash",
+                "651"
+            )
+        } // se tiver ID real de dinheiro, usa ele aqui
     }
 
-    /**
-     * Busca o tipo de atendimento salvo nas preferências do sistema
-     */
+
+    private fun visualizarEsconderBotoesProgresso(ativo: Boolean) {
+        val visBotoes = if (ativo) View.GONE else View.VISIBLE
+        val visProg = if (ativo) View.VISIBLE else View.GONE
+
+        // inclui DINHEIRO e CANCELAR pra evitar reentrada
+        listOf(btnCredito, btnDebito, btnPix, btnVoucher, btnDinheiro, btnCancelarPag)
+            .forEach { it.visibility = visBotoes }
+
+        progressBarOpcPagaAct.visibility = visProg
+        txtAguardandoOpcPagAct.visibility = visProg
+    }
+
     private suspend fun buscarTipoAtendimento(): String? {
         return crudCompartilhados.buscarStringTabela(
-            DBConstantes.TABELA_PREFERENCIAS_SISTEMA,
-            DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_TIPO_ATENDIMENTO
+            DBConstantes.TABELA_PREFERENCIAS_CAIXA,
+            DBConstantes.COLUNA_PREFERENCIAS_CAIXA_TIPO_ATENDIMENTO
         )
     }
 
-    /**
-     * Localiza uma forma de pagamento pelo código de integração
-     */
     private fun obterFormaPagamentoPorCodigo(codigo: String): FormaPagamento? {
         return codigosFormaPagamento?.find { formaPagamento ->
             formaPagamento.integracaoIntegradora.codigo.trim()
@@ -266,16 +377,41 @@ class TipoPagamentoActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Alterna entre exibir botões de pagamento ou o progress bar
-     */
-    private fun visualizarEsconderBotoesProgresso(ativo: Boolean) {
-        val visibilidadeBotoes = if (ativo) View.GONE else View.VISIBLE
-        val visibilidadeProgresso = if (ativo) View.VISIBLE else View.GONE
+    private suspend fun baixarEImprimirUrlsDeProducao(urls: List<String>?) {
+        if (urls.isNullOrEmpty()) return
 
-        listOf(btnCredito, btnDebito, btnPix, btnVoucher)
-            .forEach { it.visibility = visibilidadeBotoes }
-
-        progressBarOpcPagaAct.visibility = visibilidadeProgresso
+        for (url in urls) {
+            try {
+                val imagem = BuscarFormatarDadosApi.baixarImagemProtegida(this@TipoPagamentoActivity, url)
+                imagem?.let {
+                    SolicitarImpressao.imprimirImagem(this@TipoPagamentoActivity, it, "0", "retornostone")
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
+
+    private fun extrairUrlsDeImpressao(body: Any?): List<String>? {
+        try {
+            when (body) {
+                is JsonObject -> {
+                    val dados = body.getAsJsonObject("dados")
+                    val alvo: JsonElement? = when {
+                        dados?.has("impressoes") == true -> dados.get("impressoes")
+                        body.has("impressoes") -> body.get("impressoes")
+                        else -> null
+                    }
+                    if (alvo != null && alvo.isJsonArray) {
+                        return alvo.asJsonArray.mapNotNull { el ->
+                            if (el.isJsonPrimitive && el.asJsonPrimitive.isString) el.asString else null
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) { }
+        return null
+    }
+
+
 }

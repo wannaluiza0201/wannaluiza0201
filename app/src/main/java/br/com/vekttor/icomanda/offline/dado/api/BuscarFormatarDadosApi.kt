@@ -26,7 +26,7 @@ import br.com.vekttor.icomanda.offline.dado.dto.PrePagamentoResposta
 import br.com.vekttor.icomanda.offline.dado.dto.Produtos
 import br.com.vekttor.icomanda.offline.dado.dto.ProdutosPorGrupoIdRes
 import br.com.vekttor.icomanda.offline.dado.dto.UsuarioSetor
-import br.com.vekttor.icomanda.offline.utilitario.Caixa
+import br.com.vekttor.icomanda.offline.utilitario.CaixaUtils
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
 import br.com.vekttor.icomanda.offline.utilitario.RequisitarTokenAutenticacao
 import com.google.gson.Gson
@@ -389,7 +389,7 @@ object BuscarFormatarDadosApi {
         modoEdicao: Boolean
     ): RespostaApi<JsonObject?> {
         return if (modoEdicao) {
-            val caixaId = Caixa.buscarCaixaAtualId(context)
+            val caixaId = CaixaUtils.buscarCaixaAtualId(context)
             tratarResposta(
                 context,
                 { criarServicoRetrofit(context).atualizarCaixa(caixaId, dadosCaixa) },

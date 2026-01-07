@@ -55,7 +55,6 @@ class LoginActivity : AppCompatActivity() {
     private var numeroGrupos: Int = 4
     private var numeroProdutos: Int = 2
     private var numeroMesas: Int = 4
-    private var tipoAtendimento: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -281,7 +280,6 @@ class LoginActivity : AppCompatActivity() {
 
                 // Abre a tela principal (HomeActivity)
                 val intentHome = Intent(this@LoginActivity, HomeActivity::class.java)
-                intentHome.putExtra("tipoAtendimento", tipoAtendimento)
                 startActivity(intentHome)
                 finish()
             } else {
@@ -319,8 +317,6 @@ class LoginActivity : AppCompatActivity() {
                 // Insere os dados no banco local
                 dbOperacoes.inserirPreferenciasSistema(dados)
 
-                // Salva o tipo de atendimento atual
-                tipoAtendimento = dados.caixa.tipoAtendimento
                 true
 
             } catch (e: Exception) {

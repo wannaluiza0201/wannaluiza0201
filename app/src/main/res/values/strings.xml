@@ -208,5 +208,7 @@
     <string name="abrir_caixa">Abrir caixa</string>
     <string name="pagamentos_pendentes">VERIFIQUE O CAIXA, EXISTEM COMANDAS PENDENTES</string>
     <string name="ol_usuario_vamos_abrir_o_caixa">Olá, %1$s! Vamos abrir o caixa?</string>
-
+    <string name="caixa_fmt">Caixa: %1$s - %2$s</string>
+    <string name="transferir_para_qual_mesa">Transferir para qual mesa?</string>
+    <string name="selecione_a_mesa_de_destino">Selecione a mesa de destino</string>
 </resources>

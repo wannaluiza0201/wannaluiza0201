@@ -1,8 +1,6 @@
 package br.com.vekttor.icomanda.offline.fragmento
 
-import android.app.AlertDialog
 import android.app.Dialog
-import android.content.DialogInterface
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
@@ -20,7 +18,7 @@ import br.com.vekttor.icomanda.offline.dado.dto.CaixaPostRequest
 import br.com.vekttor.icomanda.offline.dado.sqlite.CRUDCompartilhados
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBConstantes
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBOperacoes
-import br.com.vekttor.icomanda.offline.utilitario.Caixa
+import br.com.vekttor.icomanda.offline.utilitario.CaixaUtils
 import br.com.vekttor.icomanda.offline.utilitario.Iniciar
 import br.com.vekttor.icomanda.offline.utilitario.PermissoesUsuarioUtils
 import br.com.vekttor.icomanda.offline.utilitario.ReaisUteis
@@ -149,7 +147,7 @@ class DialogAbrirCaixa: DialogFragment(){
             }
 
             Iniciar.bsucarEAtualizar(requireContext(), dbOperacoes)
-            val linha = Caixa.buscarCaixaAtualCompleto(requireContext())
+            val linha = CaixaUtils.buscarCaixaAtualCompleto(requireContext())
             linha?.let {
                 edtQtdMesas.setText(
                     it[DBConstantes.COLUNA_PREFERENCIAS_CAIXA_MESAS]?.toString() ?: ""

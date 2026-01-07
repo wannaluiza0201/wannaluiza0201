@@ -19,4 +19,10 @@
         <item name="fullscreenBackgroundColor">@color/light_blue_600</item>
         <item name="fullscreenTextColor">@color/light_blue_A200</item>
     </style>
+
+    <style name="Theme.Apk.Material" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:statusBarColor">#616161</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+    </style>
 </resources>

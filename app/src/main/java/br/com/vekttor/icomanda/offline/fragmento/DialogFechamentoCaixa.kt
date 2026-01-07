@@ -18,7 +18,7 @@ import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.dado.dto.FechamentoCaixaPostRequest
 import br.com.vekttor.icomanda.offline.dado.dto.ValorCaixaItem
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBOperacoes
-import br.com.vekttor.icomanda.offline.utilitario.Caixa
+import br.com.vekttor.icomanda.offline.utilitario.CaixaUtils
 import br.com.vekttor.icomanda.offline.utilitario.Iniciar
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
 import kotlinx.coroutines.launch
@@ -49,13 +49,13 @@ class DialogFechamentoCaixa : DialogFragment() {
         builder.setView(view)
 
         lifecycleScope.launch {
-            val caixaId = Caixa.buscarCaixaAtualId(requireContext())
+            val caixaId = CaixaUtils.buscarCaixaAtualId(requireContext())
             carregarCampos(caixaId)
         }
 
         btnConfirmar.setOnClickListener {
             lifecycleScope.launch {
-                val caixaId = Caixa.buscarCaixaAtualId(requireContext())
+                val caixaId = CaixaUtils.buscarCaixaAtualId(requireContext())
 
                 val retiradaSuprimento = etSuprimento.text.toString()
                 val descricao = etDescricao.text.toString()

@@ -6,7 +6,7 @@ import br.com.vekttor.icomanda.offline.dado.sqlite.DBConstantes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-object Caixa {
+object CaixaUtils {
 
     suspend fun existeCaixaAberto(crud: CRUDCompartilhados): Boolean = withContext(Dispatchers.IO) {
         val id = crud.buscarInteiroTabela(

@@ -2,6 +2,7 @@ package br.com.vekttor.icomanda.offline.activity
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -13,7 +14,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import br.com.vekttor.icomanda.offline.R
 import br.com.vekttor.icomanda.offline.adaptador.AdaptadorProduto
-import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaCabecalho
 import br.com.vekttor.icomanda.offline.dado.dto.ComandaSqlite
 import br.com.vekttor.icomanda.offline.dado.dto.MesaBalcaoSqlite
@@ -23,11 +23,11 @@ import br.com.vekttor.icomanda.offline.dado.dto.ProdutosPorGrupoIdRes
 import br.com.vekttor.icomanda.offline.dado.sqlite.CRUDCompartilhados
 import br.com.vekttor.icomanda.offline.dado.sqlite.DBConstantes
 import br.com.vekttor.icomanda.offline.modelo.ItemListaProduto
+import br.com.vekttor.icomanda.offline.dado.api.BuscarFormatarDadosApi
 import br.com.vekttor.icomanda.offline.utilitario.BtnsCompartilhadosNavGrupoProduto
 import br.com.vekttor.icomanda.offline.utilitario.ObterDataHora
 import br.com.vekttor.icomanda.offline.utilitario.TextToasts
 import kotlinx.coroutines.launch
-import kotlin.text.toFloat
 
 class ProdutosActivity : AppCompatActivity() {
     private lateinit var editNomeCliente: EditText
@@ -56,27 +56,24 @@ class ProdutosActivity : AppCompatActivity() {
     private var clienteNome: String? = null
     private var numeroClientes: Int = 1
     private var numeroColunasProdutos: Int = 2
-    private lateinit var adaptadorProduto: AdaptadorProduto
+    private lateinit var adaptadorProdutos: AdaptadorProduto
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_produtos)
 
-        // Inicializa o CRUD de dados compartilhados
         crudCompartilhados = CRUDCompartilhados(this)
 
-        // Recupera os dados passados via Intent
+
         recuperarDadosIntent()
-
-        // Inicializa todos os componentes da UI
         inicializarComponentesUI()
-
-        // Configura os campos iniciais da tela
         configurarCamposIniciais()
 
-        // Executa operações assíncronas relacionadas às preferências e renderização de produtos
+
+
         lifecycleScope.launch {
-            // Verifica se a edição do número de clientes está habilitada conforme configuração do sistema
+
             val autorizaPessoasMesa = crudCompartilhados.buscarStringTabela(
                 DBConstantes.TABELA_PREFERENCIAS_SISTEMA,
                 DBConstantes.COLUNA_PREFERENCIAS_SISTEMA_AUTORIZA_QUANTIDADE_MESA
@@ -84,100 +81,59 @@ class ProdutosActivity : AppCompatActivity() {
 
             editNumeroClientes.isEnabled = autorizaPessoasMesa != 1
 
-            // Obtém o número de colunas configurado pelo usuário, se existir
             numeroColunasProdutos = obterNumeroColunas() ?: numeroColunasProdutos
-
-            // Renderiza os produtos na tela
             renderizarProdutos()
         }
 
-        // Configura os ouvintes (listeners) dos botões da tela
         configurarOuvintesBotoes()
     }
 
-    override fun onBackPressed() {
-        // Verifica se o grupo atual é de pizza e se existe um produto já inserido no SQLite
-        if (grupoPizza == 1 && idProdutoSqlite > 0) {
-
-            // Exibe um diálogo de confirmação antes de sair da tela
-            val dialog = android.app.AlertDialog.Builder(this)
-                .setTitle(getString(R.string.deseja_sair_pergunta)) // Título do diálogo
-                .setMessage(getString(R.string.voc_est_montando_uma_pizza_deseja_descartar_as_altera_es)) // Mensagem explicando que as alterações serão perdidas
-                .setPositiveButton("Sim") { _, _ ->
-                    // Se o usuário confirmar, exclui o produto salvo no SQLite e volta à tela anterior
-                    lifecycleScope.launch {
-                        crudCompartilhados.deletarProdutoPorId(idProdutoSqlite)
-                        super.onBackPressed()
-                    }
-                }
-                .setNegativeButton(
-                    getString(R.string.cancelar_min),
-                    null
-                ) // Se o usuário cancelar, nada acontece
-                .create()
-
-            dialog.show() // Exibe o diálogo
-        } else {
-            // Caso não esteja montando uma pizza, permite o comportamento padrão do botão voltar
-            super.onBackPressed()
-        }
-    }
-
-    // Inicializa os componentes da interface com os elementos da tela
     private fun inicializarComponentesUI() {
         editNomeCliente = findViewById(R.id.editClientName)
         editNumeroClientes = findViewById(R.id.editNumeroClientes)
-        txtMesaSequencia = findViewById(R.id.tableSeqId)
+        txtMesaSequencia = findViewById(
+            R.id.tableSeqId
+        )
         txtNomeGrupo = findViewById(R.id.txtGroupNameActProd)
-        barraProgresso = findViewById<ProgressBar>(R.id.progBarProdAct)
-            .apply { visibility = View.VISIBLE }
+        barraProgresso =
+            findViewById<ProgressBar>(R.id.progBarProdAct).apply { visibility = View.VISIBLE }
         recyclerProdutos = findViewById(R.id.recycler_products)
         btnVerConta = findViewById(R.id.btnViewAccount)
         btnImprimir = findViewById(R.id.btnPrint)
         btnConfirmar = findViewById(R.id.btnConfirm)
-
-        // Botão de dividir comanda começa desabilitado
         btnDividirComanda = findViewById<Button?>(R.id.btnDivideCommand).apply {
             isEnabled = false
             alpha = 0.2f
         }
-
         btnFinalizarPizza = findViewById(R.id.btnFinalizarPizza)
 
-        // Configura ação do botão de finalizar pizza
         btnFinalizarPizza.setOnClickListener {
-            // Obtém os sabores selecionados e subgrupos com mínimo não respeitado
-            val saboresSelecionados = adaptadorProduto.obterSaboresSelecionados()
-            val subgrupoMinimos = adaptadorProduto.obterSubgruposComMinimosNaoRespeitados()
+            val saboresSelecionados = adaptadorProdutos.obterSaboresSelecionados()
+            val subgrupoMinimos = adaptadorProdutos.obterSubgruposComMinimosNaoRespeitados()
+
 
             when {
-                // Nenhum sabor selecionado
                 saboresSelecionados.isEmpty() -> {
                     TextToasts.short(this@ProdutosActivity, R.string.selecione_sabor)
                 }
 
-                // Existem subgrupos com número mínimo de seleção não respeitado
                 subgrupoMinimos.isNotEmpty() -> {
                     val nomeGrupos = subgrupoMinimos.joinToString { it }
-                    TextToasts.long(
-                        this@ProdutosActivity,
-                        R.string.selecione_minimos_por_grupo,
-                        nomeGrupos
-                    )
+                    TextToasts.long(this@ProdutosActivity, R.string.selecione_minimos_por_grupo, nomeGrupos)
                 }
 
-                // Tudo ok, mostra confirmação
                 else -> {
                     mostrarDialogConfirmacaoPizza()
                 }
             }
         }
 
-        // Define o nome do grupo atual no TextView
+
         txtNomeGrupo.text = grupoNome
+
+
     }
 
-    // Recupera dados enviados via Intent (dados da comanda e contexto)
     private fun recuperarDadosIntent() {
         numeroMesa = intent.getStringExtra("numeroMesa") ?: "0"
         sequencia = intent.getIntExtra("sequencia", 0)
@@ -191,12 +147,10 @@ class ProdutosActivity : AppCompatActivity() {
         pediuConta = intent.getBooleanExtra("pediuConta", false)
     }
 
-    // Preenche os campos da tela com os dados recuperados e configura o texto do identificador de mesa/seq
     private fun configurarCamposIniciais() {
         editNumeroClientes.setText(numeroClientes.toString())
         editNumeroClientes.clearFocus()
 
-        // Mostra a sequência, mesa ou "0" no campo de identificação
         txtMesaSequencia.text = when {
             mesaDividida -> "  +"
             sequencia != 0 -> "Seq: $sequencia"
@@ -204,11 +158,9 @@ class ProdutosActivity : AppCompatActivity() {
             else -> "0"
         }
 
-        // Preenche o nome do cliente, se disponível
         editNomeCliente.setText(clienteNome ?: "")
     }
 
-    // Recupera das preferências do usuário o número de colunas para exibir os produtos
     private suspend fun obterNumeroColunas(): Int? {
         return crudCompartilhados.buscarInteiroTabela(
             DBConstantes.TABELA_PREFERENCIAS_USUARIO,
@@ -216,29 +168,20 @@ class ProdutosActivity : AppCompatActivity() {
         )
     }
 
-    // Função responsável por buscar os produtos do grupo na API e exibir na tela
     private suspend fun renderizarProdutos() {
-        // Faz a requisição para buscar os produtos pelo ID do grupo
         val resposta = BuscarFormatarDadosApi.buscarProdutosPorGrupoId(this, grupoId)
-
-        // Se não houver dados na resposta, encerra a função
         val dados = resposta.dados ?: return
-
-        // Define a modalidade da pizza (padrão: "maior_valor")
         grupoModalidadePizza = dados.grupo.modalidadePizza ?: "maior_valor"
 
-        // Esconde a barra de progresso após carregar os dados
         barraProgresso.visibility = View.GONE
 
-        // Lista unificada que conterá apenas os produtos principais inicialmente
         val listaUnificada = mutableListOf<ItemListaProduto>()
 
-        // Adiciona cada produto principal à lista
+        // Sempre mostra apenas os produtos principais inicialmente
         dados.data.forEach {
             listaUnificada.add(ItemListaProduto.ProdutoItem(it))
         }
 
-        // Chama a função para exibir os produtos formatados no RecyclerView
         exibirProdutosUnificados(
             itens = listaUnificada,
             produtosDoGrupo = dados,
@@ -247,23 +190,18 @@ class ProdutosActivity : AppCompatActivity() {
         )
     }
 
-    // Exibe os produtos formatados no RecyclerView com suporte a grid e configuração de pizza
+
     private fun exibirProdutosUnificados(
         itens: List<ItemListaProduto>,
         produtosDoGrupo: ProdutosPorGrupoIdRes,
         subgruposComAdicional: Map<Int, Pair<Int, Int>>,
-        idSelecionado: Int? = null // Produto selecionado previamente (se houver)
+        idSelecionado: Int? = null // ✅ novo parâmetro
     ) {
-        // Define o nome do grupo no TextView
         txtNomeGrupo.text = grupoNome
-
-        // Cria o gerenciador de layout com a quantidade de colunas definida
         val layoutManager = GridLayoutManager(this, numeroColunasProdutos)
 
-        // Configura como os itens vão ocupar o espaço na grid
         layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
-                // Títulos de subgrupos ocupam todas as colunas, produtos apenas uma
                 return when (itens[position]) {
                     is ItemListaProduto.SubgrupoTitulo -> numeroColunasProdutos
                     is ItemListaProduto.ProdutoItem -> 1
@@ -273,54 +211,62 @@ class ProdutosActivity : AppCompatActivity() {
 
         recyclerProdutos.layoutManager = layoutManager
 
-        // Mapeia os índices dos produtos principais (sem subgrupo)
         val indicesPrincipais = itens.mapIndexedNotNull { index, item ->
             if (item is ItemListaProduto.ProdutoItem && item.produto.produtoGrupoId == null) {
                 index
             } else null
         }.toSet()
 
-        // Inicializa o adaptador com os itens e define no RecyclerView
-        adaptadorProduto = AdaptadorProduto(this, itens, numeroColunasProdutos)
-        recyclerProdutos.adapter = adaptadorProduto
+        adaptadorProdutos = AdaptadorProduto(this, itens, numeroColunasProdutos)
+        recyclerProdutos.adapter = adaptadorProdutos
 
-        // Define o ID do produto principal já armazenado no SQLite (se houver)
-        adaptadorProduto.definirProdutoPrincipalSqliteId(idProdutoSqlite)
+        adaptadorProdutos.definirProdutoPrincipalSqliteId(idProdutoSqlite)
 
-        // Recupera a quantidade máxima de sabores (se houver um produto selecionado)
         val saboresMax = itens.filterIsInstance<ItemListaProduto.ProdutoItem>()
             .firstOrNull { it.produto.id == idSelecionado }?.produto?.saboresMaximo
 
-        // Configura o modo de seleção de sabores caso seja um grupo de pizza
-        adaptadorProduto.configurarModoPizza(
+        adaptadorProdutos.configurarModoPizza(
             ehPizza = grupoPizza == 1,
             indicesPrincipais = indicesPrincipais,
             saboresMax = saboresMax,
             subgruposAdicionais = subgruposComAdicional
         )
 
-        // Define qual produto está selecionado (se houver)
-        adaptadorProduto.definirProdutoPrincipalSelecionado(idSelecionado)
+        adaptadorProdutos.definirProdutoPrincipalSelecionado(idSelecionado)
 
-        // Define o ouvinte de clique no produto para tratar a seleção
-        adaptadorProduto.definirOuvinteClique { produtoCodigo ->
+        adaptadorProdutos.definirOuvinteClique { produtoCodigo ->
             val produto = (itens.find {
                 it is ItemListaProduto.ProdutoItem && it.produto.id == produtoCodigo
             } as? ItemListaProduto.ProdutoItem)?.produto
 
-            // Se o produto for encontrado, trata o clique
             produto?.let { tratarCliqueProduto(it.id, produtosDoGrupo) }
         }
 
-        // Define o ouvinte de toque longo no produto para excluir o último inserido
-        adaptadorProduto.definirOuvinteToque { produtoCodigo ->
+        adaptadorProdutos.definirOuvinteToque { produtoCodigo ->
             lifecycleScope.launch {
                 crudCompartilhados.deletarUtimoProdutoInserido(produtoCodigo)
             }
         }
     }
 
-    // Função chamada quando o usuário clica em um produto da lista
+    private fun configurarRecyclerView(produtosDoGrupo: ProdutosPorGrupoIdRes) {
+        val layoutManager = GridLayoutManager(this, numeroColunasProdutos)
+        recyclerProdutos.layoutManager = layoutManager
+
+        val adaptador = AdaptadorProduto(this, produtosDoGrupo.data, numeroColunasProdutos)
+        recyclerProdutos.adapter = adaptador
+
+        adaptador.definirOuvinteClique { produtoCodigo ->
+            tratarCliqueProduto(produtoCodigo, produtosDoGrupo)
+        }
+
+        adaptador.definirOuvinteToque { produtoCodigo ->
+            lifecycleScope.launch {
+                crudCompartilhados.deletarUtimoProdutoInserido(produtoCodigo)
+            }
+        }
+    }
+
     private fun tratarCliqueProduto(produtoId: Int, produtosDoGrupo: ProdutosPorGrupoIdRes) {
         val produtoSelecionado = produtosDoGrupo.data.find { it.id == produtoId }
 
@@ -328,26 +274,22 @@ class ProdutosActivity : AppCompatActivity() {
 
             lifecycleScope.launch {
 
-                // 👉 Se for um produto de balança, exibe o diálogo de quantidade
                 if (produto.tipo == "balanca") {
                     exibirDialogQuantidadeBalanca(produto, produtosDoGrupo)
                     return@launch
                 }
 
-                // 👉 Se for pizza, remove o produto anterior antes de inserir o novo
                 if (grupoPizza == 1 && idProdutoSqlite > 0) {
                     crudCompartilhados.deletarProdutoPorId(idProdutoSqlite)
                 }
-
-                // 👉 Insere o produto na comanda e armazena o ID retornado
                 idProdutoSqlite = inserirProdutoNaComanda(produtoSelecionado)
 
-                // 🍕 Caso o grupo seja de pizza
+
                 if (grupoPizza == 1) {
                     atualizarEstadoBotaoConfirmar()
-                    adaptadorProduto.definirProdutoPrincipalSqliteId(idProdutoSqlite)
+                    adaptadorProdutos.definirProdutoPrincipalSqliteId(idProdutoSqlite)
 
-                    // Exibe o spinner enquanto busca os opcionais
+                    // ✅ MOSTRA o spinner antes de buscar os opcionais
                     barraProgresso.visibility = View.VISIBLE
 
                     val opcionaisResposta = BuscarFormatarDadosApi.buscarOpcionaisPorProdutoId(
@@ -356,16 +298,13 @@ class ProdutosActivity : AppCompatActivity() {
                     )
                     val opcionais = opcionaisResposta.dados?.opcionais ?: emptyList()
 
-                    // Armazena os subgrupos que têm adicionais obrigatórios
                     val subgruposComAdicional = mutableMapOf<Int, Pair<Int, Int>>()
                     val listaUnificada = mutableListOf<ItemListaProduto>()
 
-                    // Adiciona os produtos principais na lista
                     produtosDoGrupo.data.forEach {
                         listaUnificada.add(ItemListaProduto.ProdutoItem(it))
                     }
 
-                    // Adiciona os opcionais à lista unificada
                     opcionais.forEach { opcional ->
                         val grupoOp = opcional.grupoOpcional
                         if (opcional.adicional == "1") {
@@ -386,10 +325,9 @@ class ProdutosActivity : AppCompatActivity() {
                         }
                     }
 
-                    // Esconde o spinner após o carregamento
+                    // ✅ ESCONDE o spinner depois de montar tudo
                     barraProgresso.visibility = View.GONE
 
-                    // Exibe a lista completa de produtos e opcionais
                     exibirProdutosUnificados(
                         itens = listaUnificada,
                         produtosDoGrupo = produtosDoGrupo,
@@ -398,7 +336,7 @@ class ProdutosActivity : AppCompatActivity() {
                     )
                 }
 
-                // Se não for pizza e tiver opcionais, abre a tela de adicionais
+
                 if (grupoPizza != 1 && produtosDoGrupo.grupo.temOpcionais) {
                     iniciarItensAdicionaisActivity(produto.id)
                 }
@@ -406,7 +344,7 @@ class ProdutosActivity : AppCompatActivity() {
         }
     }
 
-    // Função que inicia a tela de opcionais/adicionais para o produto selecionado
+
     private fun iniciarItensAdicionaisActivity(produtoId: Int) {
         val intentAdicionaisActivity = Intent(
             this, ItensAdicionaisActivity::class.java
@@ -417,33 +355,26 @@ class ProdutosActivity : AppCompatActivity() {
         startActivity(intentAdicionaisActivity)
     }
 
-    // Configura os ouvintes (listeners) dos botões principais da tela
     private fun configurarOuvintesBotoes() {
-        // Desabilita os botões se ainda não houver comanda
         if (comandaId == 0) {
             btnVerConta.apply {
                 isEnabled = false
-                alpha = 0.5f
+                alpha = 0.2f
             }
             btnImprimir.apply {
                 isEnabled = false
-                alpha = 0.5f
+                alpha = 0.2f
             }
         }
 
-        // Define o clique no botão "Ver Conta"
         BtnsCompartilhadosNavGrupoProduto.setarOuvinteVerConta(
             btnVerConta,
             this,
             ComandaCabecalho(numeroMesa!!, sequencia, comandaId, ""),
             pediuConta
         )
-
-        // Define o clique no botão "Imprimir"
         BtnsCompartilhadosNavGrupoProduto.setarOuvinteImprimir(btnImprimir, this)
-
-        // Define o clique no botão "Confirmar"
-        BtnsCompartilhadosNavGrupoProduto.setarOuvinteConfirmar(btnConfirmar, this) {
+        BtnsCompartilhadosNavGrupoProduto.setarOuvinteConfirmar(btnConfirmar, this){
             crudCompartilhados.atualizarCabecalhoComanda(
                 comandaId = 1,
                 clienteNome = editNomeCliente.text.toString().trim(),
@@ -453,33 +384,26 @@ class ProdutosActivity : AppCompatActivity() {
     }
 
     private fun mostrarDialogConfirmacaoPizza() {
-        // Infla o layout customizado do diálogo de confirmação
         val dialogView = layoutInflater.inflate(R.layout.dialog_confirmar_pizza, null)
 
-        // Obtém as referências dos componentes de UI do diálogo
         val txtDescricao = dialogView.findViewById<TextView>(R.id.txtDescricaoDialog)
         val btnCancelar = dialogView.findViewById<Button>(R.id.btnCancelarDialog)
         val btnAdicionar = dialogView.findViewById<Button>(R.id.btnAdicionarDialog)
 
-        // Busca o nome do produto principal (pizza base) e os sabores selecionados
-        val nomePrincipal = adaptadorProduto.obterNomeProdutoPrincipal() ?: "Pizza"
-        val sabores = adaptadorProduto.obterSaboresSelecionados()
-        val adicionais = adaptadorProduto.obterSaboresSelecionados(false)
+        val nomePrincipal = adaptadorProdutos.obterNomeProdutoPrincipal() ?: "Pizza"
+        val sabores = adaptadorProdutos.obterSaboresSelecionados()
+        val adicionais = adaptadorProdutos.obterSaboresSelecionados(false)
 
-        // Filtra a lista de produtos para obter os detalhes dos sabores selecionados
-        val todosProdutos = adaptadorProduto.itens
+        val todosProdutos = adaptadorProdutos.itens
             .filterIsInstance<ItemListaProduto.ProdutoItem>()
             .map { it.produto }
 
         val saboresSelecionados = todosProdutos.filter { sabores.contains(it.nome) }
-
-        // Calcula o preço da pizza de acordo com a modalidade
         val precoPizza = when (grupoModalidadePizza) {
             "proporcional" -> saboresSelecionados.map { it.precoVenda }.average()
             else -> saboresSelecionados.maxOfOrNull { it.precoVenda } ?: 0.0
         }
 
-        // Monta a descrição com os sabores e valor final
         val descricao = buildString {
             append("$nomePrincipal\n")
             var qtd = sabores.size
@@ -494,15 +418,13 @@ class ProdutosActivity : AppCompatActivity() {
             append("\nValor da pizza: R$ ${String.format("%.2f", precoPizza)}")
         }
 
-        txtDescricao.text = descricao.trim() // Define o texto da descrição no diálogo
+        txtDescricao.text = descricao.trim()
 
-        // Cria e configura o diálogo
         val dialog = android.app.AlertDialog.Builder(this)
             .setView(dialogView)
             .setCancelable(false)
             .create()
 
-        // Ação do botão "Cancelar" → descarta a pizza e reinicia a tela
         btnCancelar.setOnClickListener {
             lifecycleScope.launch {
                 crudCompartilhados.deletarProdutoPorId(idProdutoSqlite)
@@ -514,7 +436,6 @@ class ProdutosActivity : AppCompatActivity() {
             }
         }
 
-        // Ação do botão "Adicionar" → confirma a pizza e atualiza os sabores
         btnAdicionar.setOnClickListener {
             lifecycleScope.launch {
                 crudCompartilhados.atualizaSaboresPizza(idProdutoSqlite, sabores.size)
@@ -522,86 +443,95 @@ class ProdutosActivity : AppCompatActivity() {
                 dialog.dismiss()
                 val intent = intent
                 finish()
-                overridePendingTransition(0, 0) // Remove animação de transição
+                overridePendingTransition(0, 0)
                 startActivity(intent)
                 overridePendingTransition(0, 0)
             }
         }
 
-        dialog.show() // Exibe o diálogo na tela
+        dialog.show()
     }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (grupoPizza == 1 && idProdutoSqlite > 0) {
+            val view = LayoutInflater.from(this).inflate(R.layout.dialog_botoes, null)
+            val buttonConfirmar = view.findViewById<Button>(R.id.btnConfirmarDialog)
+            val buttonCancelar = view.findViewById<Button>(R.id.btnCancelarDialog)
+
+            val dialog = android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.deseja_sair_pergunta))
+                .setMessage(getString(R.string.voc_est_montando_uma_pizza_deseja_descartar_as_altera_es))
+                .setView(view)
+                .create()
+
+            buttonConfirmar.setOnClickListener {
+                lifecycleScope.launch {
+                    crudCompartilhados.deletarProdutoPorId(idProdutoSqlite)
+                    dialog.dismiss()
+                    super.onBackPressed()
+                }
+            }
+
+            buttonCancelar.setOnClickListener {
+                dialog.dismiss()
+            }
+
+            dialog.show()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
 
     private fun atualizarEstadoBotaoConfirmar() {
-        // Torna o botão "Finalizar Pizza" visível
         btnFinalizarPizza.visibility = View.VISIBLE
-
-        // Desativa o botão "Confirmar" e reduz a opacidade para indicar que está inativo
         btnConfirmar.isEnabled = false
-        btnConfirmar.alpha = 0.5f
+        btnConfirmar.alpha = 0.2f
     }
 
-    private fun exibirDialogQuantidadeBalanca(
-        produto: ProdutoDadosRes,
-        produtosDoGrupo: ProdutosPorGrupoIdRes
-    ) {
-        // Infla o layout do diálogo personalizado
+    private fun exibirDialogQuantidadeBalanca(produto: ProdutoDadosRes, produtosDoGrupo: ProdutosPorGrupoIdRes) {
         val dialogView = layoutInflater.inflate(R.layout.dialog_quantidade_balanca, null)
-
-        // Referência para os elementos do layout
         val editGramas = dialogView.findViewById<EditText>(R.id.editGramas)
         val btnInserir = dialogView.findViewById<Button>(R.id.btnInserirGramas)
         val btnCancelar = dialogView.findViewById<Button>(R.id.btnCancelarGramas)
 
-        // Criação do diálogo
         val dialog = android.app.AlertDialog.Builder(this)
             .setView(dialogView)
-            .setCancelable(false) // Usuário não pode fechar o diálogo tocando fora
+            .setCancelable(false)
             .create()
 
-        // Ação ao clicar em "Cancelar" → fecha o diálogo
         btnCancelar.setOnClickListener { dialog.dismiss() }
 
-        // Ação ao clicar em "Inserir"
         btnInserir.setOnClickListener {
-            // Converte o texto digitado em número, trocando vírgula por ponto
             val qtdGramas = editGramas.text.toString().replace(",", ".").toDoubleOrNull()
-
-            // Validação: se não for um número ou for menor/igual a zero, mostra erro
             if (qtdGramas == null || qtdGramas <= 0f) {
                 TextToasts.short(this, R.string.informe_uma_quantidade_valida)
                 return@setOnClickListener
             }
 
-            // Insere o produto na comanda com a quantidade informada
             lifecycleScope.launch {
                 idProdutoSqlite = inserirProdutoNaComanda(produto, qtdGramas)
                 dialog.dismiss()
             }
         }
 
-        // Exibe o diálogo
         dialog.show()
     }
 
-    private suspend fun inserirProdutoNaComanda(
-        produto: ProdutoDadosRes, quantidade: Double = 1.0
-    ): Int {
 
-        // Calcula o preço total com base no tipo de produto
+    private suspend fun inserirProdutoNaComanda(produto: ProdutoDadosRes, quantidade: Double = 1.0): Int {
+
         val precoCalculado = if (produto.tipo == "balanca") {
-            quantidade * produto.precoVenda // Ex: 100g * R$ 5,00 / 100g
+            quantidade * produto.precoVenda
         } else {
             produto.precoVenda
         }
 
-        // Insere os dados no banco de dados SQLite com as entidades:
-        // - MesaBalcaoSqlite
-        // - ComandaSqlite
-        // - ProdutoSqlite
         return crudCompartilhados.inserirProdutoSqlite(
             MesaBalcaoSqlite(
                 id = 0,
-                numero = numeroMesa!!.toFloat().toInt(), // Converte de string "1" para int
+                numero = numeroMesa!!.toFloat().toInt(),
                 sequencia = sequencia,
                 null
             ),
@@ -622,10 +552,13 @@ class ProdutosActivity : AppCompatActivity() {
                 codigo = produto.id,
                 nome = produto.nome,
                 qtd = quantidade,
-                preco = precoCalculado.toFloat(), // Cast explícito para Float
+                preco = precoCalculado.toFloat(),
                 observacao = "",
                 null
             )
         )
     }
+
+
+
 }
